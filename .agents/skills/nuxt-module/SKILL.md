@@ -71,6 +71,30 @@ The repository must use moon 2.6+ and pnpm. Add, once:
 
 The module brings its own `.gitignore` (`.nuxt`, `.output`, `.data`, `dist`), so the root needs no Nuxt entries.
 
+## Use the template in a monorepo without moon (or proto)
+
+You do not need `moon` or `proto` to use the module layout in a plain pnpm monorepo:
+
+1. Add `modules/*`, `catalogs.nuxt`, `overrides`, `allowBuilds`, and `peerDependencyRules` (from the YAML block above) to `pnpm-workspace.yaml` (or pin the same registry versions directly if the repository does not use pnpm catalogs). In `oxfmt.config.ts`, leave `**/*.vue` to `vize`, and exclude `modules/**` from any root TypeScript 7 `oxlint --type-aware` or `tsc` check.
+2. Fetch `modules/example/` from `github.com/Hebilicious/nuxt-module-template` (at a tagged release or branch, e.g. `git clone --depth 1 --branch <ref> https://github.com/Hebilicious/nuxt-module-template.git <tmp>` and copy `modules/example/` to `modules/<name>/`), then remove `moon.yml` and do not add `.moon/` or `.prototools` to the repository.
+3. Update `modules/<name>/`:
+   - Rename `@hebilicious/nuxt-example` and `example` / `Example` to your package name and module id across `package.json`, `src/`, `playground/`, `test/`, `README.md`, and `AGENTS.md`.
+   - For a private (unpublished) module: set `"private": true`, remove `"files"`, `"publishConfig"`, and `tsdown.config.ts`.
+   - Add `scripts` to `modules/<name>/package.json` for your package manager:
+     ```json
+     "scripts": {
+       "prepare": "nuxt-module-build prepare && nuxi prepare playground",
+       "dev": "nuxi dev playground",
+       "typecheck": "vue-tsc -b --noEmit && vue-tsc --noEmit -p playground/tsconfig.json",
+       "lint": "oxlint --type-aware --deny-warnings . && vize lint --max-warnings 0 src playground test",
+       "format": "vize fmt --write 'src/**/*.vue' 'playground/**/*.vue' 'test/**/*.vue'",
+       "format:check": "vize fmt --check 'src/**/*.vue' 'playground/**/*.vue' 'test/**/*.vue'",
+       "test": "vp test run"
+     }
+     ```
+     (Add `"build": "tsdown"` when publishable.)
+4. Run `pnpm install`, then run the module's scripts (`pnpm --filter <package> run prepare`, `typecheck`, `lint`, `format:check`, `test`). Everything Nuxt stays inside `modules/<name>` with its own `.gitignore`.
+
 ## Add a feature
 
 Each feature gets a test in `test/` that boots a fixture and observes it the way a user would. Read the module's `AGENTS.md` first.

@@ -8,6 +8,7 @@ Verifies that real coding agents can use this repository's template, `AGENTS.md`
 | --- | --- | --- | --- |
 | `fresh-repo` | Fresh git repo copied from this repository's working tree | Publishable Nuxt module `banner` (`@acme/nuxt-banner`) with a `text` option (default `"Welcome"`), `<BannerNotice />` Vapor component, and e2e fixture test | Layout, root cleanliness, publishable package contract, Vapor component, `moon run banner:*`, `dist/` artifacts, and `moon run app:verify` |
 | `existing-monorepo` | Existing non-Nuxt moon + pnpm TypeScript 7 monorepo (`packages/core`) with the `nuxt-module` skill installed | Wire `git://github.com/Hebilicious/nuxt-module-template#<ref>`, generate private (unpublished) module `banner`, add `text` option, `<BannerNotice />` Vapor component, and e2e fixture test | Workspace wiring, zero root Nuxt pollution (root stays on TS 7, no root Nuxt deps or `.nuxt` ignores), private package contract, `moon run banner:*`, and existing `app:*` + `core:*` checks |
+| `plain-pnpm-monorepo` | Existing non-Nuxt plain pnpm TypeScript 7 monorepo (`packages/core`, **no moon, no proto**) with the `nuxt-module` skill installed | Add private (unpublished) module `banner` using `package.json` scripts without introducing `.moon/`, `moon.yml`, or `.prototools`, with `text` option, `<BannerNotice />` Vapor component, and Nuxt 4 + 5 e2e tests | No moon/proto or root Nuxt pollution (root stays on TS 7), private package contract + scripts, `pnpm --filter @acme/nuxt-banner run ...`, and `pnpm run verify` |
 
 ## Run
 
@@ -30,7 +31,7 @@ moon run evals:run -- --agent agy --model gemini-4-neon --effort medium
 
 ### Flags
 
-- `--case <id>`: repeatable (`fresh-repo`, `existing-monorepo`). Defaults to both.
+- `--case <id>`: repeatable (`fresh-repo`, `existing-monorepo`, `plain-pnpm-monorepo`). Defaults to all.
 - `--agent <name>`: `claude` (default), `codex`, `agy`, `dsh`, or `muse`.
 - `--model <id>`: optional model passed to the selected agent CLI.
 - `--effort <level>`: optional reasoning effort passed to the selected agent CLI.

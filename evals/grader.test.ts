@@ -100,12 +100,12 @@ function writeValidBannerModule(sandboxDir: string, publish: boolean): void {
 
 const TESTS: readonly (readonly [string, () => void])[] = [
   [
-    "selectCases returns both eval cases by default",
+    "selectCases returns all eval cases by default",
     () => {
       const cases = selectCases([]);
       assert.deepEqual(
         cases.map((evalCase) => evalCase.id),
-        ["fresh-repo", "existing-monorepo"]
+        ["fresh-repo", "existing-monorepo", "plain-pnpm-monorepo"]
       );
     },
   ],
@@ -245,6 +245,78 @@ const TESTS: readonly (readonly [string, () => void])[] = [
           true,
           JSON.stringify(result.checks, null, 2)
         );
+      } finally {
+        rmSync(tmp, { force: true, recursive: true });
+      }
+    },
+  ],
+  [
+    "gradeSandbox passes a valid private module in a seeded plain-pnpm-monorepo sandbox and catches moon/proto pollution",
+    () => {
+      const tmp = makeTempDir("nuxt-eval-plain-");
+      try {
+        const [plainCase] = selectCases(["plain-pnpm-monorepo"]);
+        assert.ok(plainCase);
+        seedSandbox({
+          caseId: "plain-pnpm-monorepo",
+          destination: tmp,
+          installDependencies: false,
+          repoRoot: REPO_ROOT,
+        });
+        writeFixture(
+          tmp,
+          "pnpm-workspace.yaml",
+          'packages:\n  - "."\n  - "packages/*"\n  - "modules/*"\ncatalog:\n  typescript: 7.0.2\ncatalogs:\n  nuxt:\n    nuxt: 4.7.1\n'
+        );
+        writeValidBannerModule(tmp, false);
+        rmSync(path.join(tmp, "modules/banner/moon.yml"), { force: true });
+        writeFixture(
+          tmp,
+          "modules/banner/package.json",
+          JSON.stringify(
+            {
+              dependencies: { "@nuxt/kit": "catalog:nuxt" },
+              devDependencies: { nuxt: "catalog:nuxt" },
+              exports: { ".": "./src/module.ts" },
+              name: "@acme/nuxt-banner",
+              private: true,
+              scripts: {
+                "format:check": "true",
+                lint: "true",
+                prepare: "true",
+                test: "true",
+                typecheck: "true",
+              },
+              type: "module",
+              version: "0.0.0",
+            },
+            null,
+            2
+          )
+        );
+
+        const passing = gradeSandbox(tmp, plainCase, { runCommands: false });
+        assert.equal(
+          passing.passed,
+          true,
+          JSON.stringify(passing.checks, null, 2)
+        );
+
+        writeFixture(tmp, ".prototools", 'node = "26"\n');
+        writeFixture(
+          tmp,
+          "modules/banner/moon.yml",
+          'language: "typescript"\n'
+        );
+        const failing = gradeSandbox(tmp, plainCase, { runCommands: false });
+        assert.equal(failing.passed, false);
+        const failedNames = new Set(
+          failing.checks
+            .filter((check) => !check.passed)
+            .map((check) => check.name)
+        );
+        assert.ok(failedNames.has("no-root-pollution"));
+        assert.ok(failedNames.has("module-layout"));
       } finally {
         rmSync(tmp, { force: true, recursive: true });
       }

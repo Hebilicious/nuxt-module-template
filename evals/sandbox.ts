@@ -484,6 +484,226 @@ function seedExistingMonorepo(options: SeedOptions): void {
   initGitRepo(dest, "chore: seed existing monorepo");
 }
 
+function seedPlainPnpmMonorepo(options: SeedOptions): void {
+  const versions = readRootCatalogVersions(options.repoRoot);
+  const dest = options.destination;
+  mkdirSync(dest, { recursive: true });
+
+  writeFile(
+    dest,
+    ".gitignore",
+    ["node_modules/", ".tmp/", "dist/", ""].join("\n")
+  );
+  writeFile(
+    dest,
+    "pnpm-workspace.yaml",
+    [
+      "packages:",
+      '  - "."',
+      '  - "packages/*"',
+      "",
+      "catalog:",
+      `  "@types/node": ${versions.typesNode}`,
+      `  oxfmt: ${versions.oxfmt}`,
+      `  oxlint: ${versions.oxlint}`,
+      `  oxlint-tsgolint: ${versions.oxlintTsgolint}`,
+      `  typescript: ${versions.typescript}`,
+      `  ultracite: ${versions.ultracite}`,
+      "",
+      "permissions:",
+      "  ultracite:",
+      "    skills: false",
+      "",
+    ].join("\n")
+  );
+  writeFile(
+    dest,
+    "package.json",
+    `${JSON.stringify(
+      {
+        devDependencies: {
+          "@types/node": "catalog:",
+          oxfmt: "catalog:",
+          oxlint: "catalog:",
+          "oxlint-tsgolint": "catalog:",
+          typescript: "catalog:",
+          ultracite: "catalog:",
+        },
+        license: "MIT",
+        name: "acme-pnpm-monorepo",
+        packageManager: `pnpm@${versions.pnpmVersion}`,
+        private: true,
+        scripts: {
+          format: "oxfmt .",
+          "format:check": "oxfmt --check .",
+          lint: "oxlint --type-aware --deny-warnings oxlint.config.ts oxfmt.config.ts packages",
+          test: "pnpm --filter @acme/core run test",
+          typecheck:
+            "tsc -p tsconfig.json && pnpm --filter @acme/core run typecheck",
+          verify:
+            "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test",
+        },
+        type: "module",
+        version: "0.0.0",
+      },
+      null,
+      2
+    )}\n`
+  );
+  writeFile(
+    dest,
+    "tsconfig.json",
+    `${JSON.stringify(
+      {
+        compilerOptions: {
+          allowImportingTsExtensions: true,
+          erasableSyntaxOnly: true,
+          exactOptionalPropertyTypes: true,
+          lib: ["ES2024"],
+          module: "NodeNext",
+          moduleResolution: "NodeNext",
+          noEmit: true,
+          noImplicitOverride: true,
+          noUncheckedIndexedAccess: true,
+          skipLibCheck: true,
+          strict: true,
+          target: "ES2024",
+          types: ["node"],
+          verbatimModuleSyntax: true,
+        },
+        exclude: ["node_modules", "modules/**"],
+        include: ["*.config.ts", "packages/**/*.ts"],
+      },
+      null,
+      2
+    )}\n`
+  );
+  writeFile(
+    dest,
+    "oxlint.config.ts",
+    [
+      'import { defineConfig } from "oxlint";',
+      'import core from "ultracite/oxlint/core";',
+      'import vitest from "ultracite/oxlint/vitest";',
+      'import vue from "ultracite/oxlint/vue";',
+      "",
+      "export default defineConfig({",
+      "  extends: [core, vue, vitest],",
+      "  ignorePatterns: [",
+      "    ...(core.ignorePatterns ?? []),",
+      '    ".tmp/**",',
+      '    "**/.nuxt/**",',
+      '    "**/.output/**",',
+      '    "**/dist/**",',
+      "  ],",
+      "  rules: {",
+      '    "func-style": ["error", "declaration", { allowArrowFunctions: true }],',
+      "  },",
+      "});",
+      "",
+    ].join("\n")
+  );
+  writeFile(
+    dest,
+    "oxfmt.config.ts",
+    [
+      'import { defineConfig } from "oxfmt";',
+      'import ultracite from "ultracite/oxfmt";',
+      "",
+      "export default defineConfig({",
+      "  ...ultracite,",
+      "  ignorePatterns: [",
+      "    ...(ultracite.ignorePatterns ?? []),",
+      '    ".tmp/**",',
+      '    "**/dist/**",',
+      '    "**/node_modules/**",',
+      '    "pnpm-lock.yaml",',
+      "  ],",
+      "});",
+      "",
+    ].join("\n")
+  );
+  writeFile(
+    dest,
+    "AGENTS.md",
+    [
+      "# Acme pnpm Monorepo",
+      "",
+      "- This repository uses plain `pnpm` workspaces and `package.json` scripts — do not introduce `moon` or `proto`.",
+      "- Pin dependencies cleanly in `pnpm-workspace.yaml` catalogs.",
+      "- Root tooling uses TypeScript 7 and Ultracite (`oxlint` and `oxfmt`).",
+      "- Installed skills live in `.agents/skills/`.",
+      "",
+    ].join("\n")
+  );
+  writeFile(dest, "CLAUDE.md", "@AGENTS.md\n");
+
+  cpSync(
+    path.join(options.repoRoot, ".agents/skills/nuxt-module"),
+    path.join(dest, ".agents/skills/nuxt-module"),
+    { recursive: true }
+  );
+  mkdirSync(path.join(dest, ".claude"), { recursive: true });
+  symlinkSync("../.agents/skills", path.join(dest, ".claude/skills"));
+
+  writeFile(
+    dest,
+    "packages/core/package.json",
+    `${JSON.stringify(
+      {
+        exports: {
+          ".": "./src/index.ts",
+        },
+        license: "MIT",
+        name: "@acme/core",
+        private: true,
+        scripts: {
+          test: "node src/index.test.ts",
+          typecheck: "tsc -p ../../tsconfig.json",
+        },
+        type: "module",
+        version: "0.0.0",
+      },
+      null,
+      2
+    )}\n`
+  );
+  writeFile(
+    dest,
+    "packages/core/src/index.ts",
+    [
+      "/** Formats a short uppercase badge label. */",
+      "export function formatBadge(label: string): string {",
+      '  return ["[", label.trim().toUpperCase(), "]"].join("");',
+      "}",
+      "",
+    ].join("\n")
+  );
+  writeFile(
+    dest,
+    "packages/core/src/index.test.ts",
+    [
+      'import assert from "node:assert/strict";',
+      "",
+      'import { formatBadge } from "./index.ts";',
+      "",
+      'assert.equal(formatBadge("  beta "), "[BETA]");',
+      "",
+    ].join("\n")
+  );
+
+  if (options.installDependencies ?? true) {
+    const env = cleanEnv();
+    execFileSync("pnpm", ["install"], { cwd: dest, env, stdio: "pipe" });
+    execFileSync("pnpm", ["exec", "oxfmt", "."], {
+      cwd: dest,
+      env,
+      stdio: "pipe",
+    });
+  }
+  initGitRepo(dest, "chore: seed plain pnpm monorepo");
+}
+
 export function seedSandbox(options: SeedOptions): void {
   if (existsSync(options.destination)) {
     rmSync(options.destination, { force: true, recursive: true });
@@ -493,5 +713,9 @@ export function seedSandbox(options: SeedOptions): void {
     seedFreshRepo(options);
     return;
   }
-  seedExistingMonorepo(options);
+  if (options.caseId === "existing-monorepo") {
+    seedExistingMonorepo(options);
+    return;
+  }
+  seedPlainPnpmMonorepo(options);
 }

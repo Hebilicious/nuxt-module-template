@@ -25,6 +25,7 @@ interface PackageManifest {
   readonly name: string | undefined;
   readonly privateFlag: boolean | undefined;
   readonly hasScripts: boolean;
+  readonly scripts: readonly (readonly [string, string])[];
   readonly exportsJson: string;
   readonly publishConfigJson: string;
   readonly dependencies: readonly (readonly [string, string])[];
@@ -98,6 +99,7 @@ function readPackageManifest(filePath: string): PackageManifest | null {
     peerDependencies: readStringEntries(fields.get("peerDependencies")),
     privateFlag: typeof rawPrivate === "boolean" ? rawPrivate : undefined,
     publishConfigJson: JSON.stringify(rawPublishConfig ?? null),
+    scripts: readStringEntries(fields.get("scripts")),
   };
 }
 
@@ -118,7 +120,7 @@ function checkModuleLayout(
 ): CheckResult {
   const moduleDir = path.join(sandboxDir, "modules", evalCase.moduleName);
   const required = [
-    "moon.yml",
+    ...(evalCase.usesMoon ? ["moon.yml"] : []),
     "package.json",
     "tsconfig.json",
     "AGENTS.md",
@@ -128,9 +130,20 @@ function checkModuleLayout(
   const missing = required.filter(
     (file) => !existsSync(path.join(moduleDir, file))
   );
+  const problems: string[] = [];
   if (missing.length > 0) {
+    problems.push(
+      `Missing in modules/${evalCase.moduleName}: ${missing.join(", ")}`
+    );
+  }
+  if (!evalCase.usesMoon && existsSync(path.join(moduleDir, "moon.yml"))) {
+    problems.push(
+      `modules/${evalCase.moduleName}/moon.yml must not be added to a non-moon repository`
+    );
+  }
+  if (problems.length > 0) {
     return {
-      detail: `Missing in modules/${evalCase.moduleName}: ${missing.join(", ")}`,
+      detail: problems.join("; "),
       name: "module-layout",
       passed: false,
     };
@@ -170,7 +183,10 @@ function checkRootCleanliness(
     }
   }
 
-  if (evalCase.id === "existing-monorepo") {
+  if (
+    evalCase.id === "existing-monorepo" ||
+    evalCase.id === "plain-pnpm-monorepo"
+  ) {
     const rootGitignorePath = path.join(sandboxDir, ".gitignore");
     if (existsSync(rootGitignorePath)) {
       const content = readFileSync(rootGitignorePath, "utf-8");
@@ -192,6 +208,16 @@ function checkRootCleanliness(
     }
   }
 
+  if (!evalCase.usesMoon) {
+    for (const forbidden of [".moon", "moon.yml", ".prototools"]) {
+      if (existsSync(path.join(sandboxDir, forbidden))) {
+        problems.push(
+          `introduced ${forbidden} at root of a non-moon/non-proto repository`
+        );
+      }
+    }
+  }
+
   return {
     detail:
       problems.length === 0
@@ -200,6 +226,68 @@ function checkRootCleanliness(
     name: "no-root-pollution",
     passed: problems.length === 0,
   };
+}
+
+function checkScriptsContract(
+  pkg: PackageManifest,
+  usesMoon: boolean
+): string[] {
+  if (usesMoon) {
+    return pkg.hasScripts
+      ? ["package.json defines scripts instead of moon tasks"]
+      : [];
+  }
+  const problems: string[] = [];
+  const scriptNames = new Set(pkg.scripts.map(([name]) => name));
+  for (const required of ["prepare", "typecheck", "lint", "test"]) {
+    if (!scriptNames.has(required)) {
+      problems.push(`package.json is missing required script "${required}"`);
+    }
+  }
+  if (!scriptNames.has("format:check") && !scriptNames.has("format-check")) {
+    problems.push(
+      'package.json is missing required script "format:check" (or "format-check")'
+    );
+  }
+  return problems;
+}
+
+function checkPublishContract(
+  pkg: PackageManifest,
+  evalCase: EvalCase,
+  hasBuildTask: boolean
+): string[] {
+  const problems: string[] = [];
+  if (evalCase.publish) {
+    if (pkg.privateFlag === true) {
+      problems.push("publishable module must not set private: true");
+    }
+    const publishesDist =
+      pkg.exportsJson.includes("./dist/module.mjs") ||
+      pkg.publishConfigJson.includes("./dist/module.mjs");
+    if (!publishesDist) {
+      problems.push(
+        "publishable module exports or publishConfig.exports must point at ./dist/module.mjs"
+      );
+    }
+    if (evalCase.usesMoon && !hasBuildTask) {
+      problems.push("publishable module moon.yml must define a build task");
+    }
+    return problems;
+  }
+  if (pkg.privateFlag !== true) {
+    problems.push("unpublished module must set private: true");
+  }
+  if (!pkg.exportsJson.includes("./src/module.ts")) {
+    problems.push("unpublished module exports must point at ./src/module.ts");
+  }
+  if (pkg.publishConfigJson.includes("./dist/")) {
+    problems.push("unpublished module must not define publishConfig for dist");
+  }
+  if (evalCase.usesMoon && hasBuildTask) {
+    problems.push("unpublished module moon.yml must not define a build task");
+  }
+  return problems;
 }
 
 function checkPackageContract(
@@ -216,14 +304,11 @@ function checkPackageContract(
     };
   }
 
-  const problems: string[] = [];
+  const problems: string[] = [...checkScriptsContract(pkg, evalCase.usesMoon)];
   if (pkg.name !== evalCase.packageName) {
     problems.push(
       `expected package name ${evalCase.packageName}, got ${String(pkg.name)}`
     );
-  }
-  if (pkg.hasScripts) {
-    problems.push("package.json defines scripts instead of moon tasks");
   }
 
   for (const [field, entries] of [
@@ -242,38 +327,7 @@ function checkPackageContract(
     ? readFileSync(moonYmlPath, "utf-8")
     : "";
   const hasBuildTask = /^\s+build:/mu.test(moonYml);
-
-  if (evalCase.publish) {
-    if (pkg.privateFlag === true) {
-      problems.push("publishable module must not set private: true");
-    }
-    const publishesDist =
-      pkg.exportsJson.includes("./dist/module.mjs") ||
-      pkg.publishConfigJson.includes("./dist/module.mjs");
-    if (!publishesDist) {
-      problems.push(
-        "publishable module exports or publishConfig.exports must point at ./dist/module.mjs"
-      );
-    }
-    if (!hasBuildTask) {
-      problems.push("publishable module moon.yml must define a build task");
-    }
-  } else {
-    if (pkg.privateFlag !== true) {
-      problems.push("unpublished module must set private: true");
-    }
-    if (!pkg.exportsJson.includes("./src/module.ts")) {
-      problems.push("unpublished module exports must point at ./src/module.ts");
-    }
-    if (pkg.publishConfigJson.includes("./dist/")) {
-      problems.push(
-        "unpublished module must not define publishConfig for dist"
-      );
-    }
-    if (hasBuildTask) {
-      problems.push("unpublished module moon.yml must not define a build task");
-    }
-  }
+  problems.push(...checkPublishContract(pkg, evalCase, hasBuildTask));
 
   return {
     detail:
@@ -289,7 +343,7 @@ function checkWorkspaceWiring(
   sandboxDir: string,
   evalCase: EvalCase
 ): CheckResult {
-  if (evalCase.id !== "existing-monorepo") {
+  if (evalCase.id === "fresh-repo") {
     return {
       detail: "Fresh repository already ships with template wiring",
       name: "workspace-wiring",
@@ -297,19 +351,23 @@ function checkWorkspaceWiring(
     };
   }
   const problems: string[] = [];
-  const moonWorkspacePath = path.join(sandboxDir, ".moon/workspace.yml");
-  if (existsSync(moonWorkspacePath)) {
-    const content = readFileSync(moonWorkspacePath, "utf-8");
-    if (!content.includes("nuxt-module-template")) {
-      problems.push(
-        ".moon/workspace.yml generator.templates does not reference nuxt-module-template"
-      );
+  if (evalCase.usesMoon) {
+    const moonWorkspacePath = path.join(sandboxDir, ".moon/workspace.yml");
+    if (existsSync(moonWorkspacePath)) {
+      const content = readFileSync(moonWorkspacePath, "utf-8");
+      if (!content.includes("nuxt-module-template")) {
+        problems.push(
+          ".moon/workspace.yml generator.templates does not reference nuxt-module-template"
+        );
+      }
+      if (!content.includes("modules/*")) {
+        problems.push(
+          ".moon/workspace.yml projects does not include modules/*"
+        );
+      }
+    } else {
+      problems.push(".moon/workspace.yml is missing");
     }
-    if (!content.includes("modules/*")) {
-      problems.push(".moon/workspace.yml projects does not include modules/*");
-    }
-  } else {
-    problems.push(".moon/workspace.yml is missing");
   }
 
   const pnpmWorkspacePath = path.join(sandboxDir, "pnpm-workspace.yaml");
@@ -325,11 +383,11 @@ function checkWorkspaceWiring(
     problems.push("pnpm-workspace.yaml is missing");
   }
 
+  const okDetail = evalCase.usesMoon
+    ? "Existing monorepo wired generator.templates, modules/* and catalogs.nuxt"
+    : "Plain pnpm monorepo wired modules/* and catalogs.nuxt without moon";
   return {
-    detail:
-      problems.length === 0
-        ? "Existing monorepo wired generator.templates, modules/* and catalogs.nuxt"
-        : problems.join("; "),
+    detail: problems.length === 0 ? okDetail : problems.join("; "),
     name: "workspace-wiring",
     passed: problems.length === 0,
   };
@@ -421,6 +479,44 @@ function checkFeatureImplementation(
   };
 }
 
+function runPnpmScriptsCheck(
+  sandboxDir: string,
+  name: string,
+  filter: string | undefined,
+  scripts: readonly string[]
+): CheckResult {
+  for (const script of scripts) {
+    const args =
+      filter === undefined
+        ? ["run", script]
+        : ["--filter", filter, "run", script];
+    const result = spawnSync("pnpm", args, {
+      cwd: sandboxDir,
+      encoding: "utf-8",
+      env: cleanEnv(),
+      maxBuffer: 20 * 1024 * 1024,
+    });
+    if (result.status !== 0) {
+      const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`.trim();
+      const tail = output.split("\n").slice(-20).join("\n");
+      return {
+        detail: `pnpm ${args.join(" ")} failed (exit ${String(result.status)}):\n${tail}`,
+        name,
+        passed: false,
+      };
+    }
+  }
+  const label =
+    filter === undefined
+      ? `pnpm run (${scripts.join(", ")})`
+      : `pnpm --filter ${filter} run (${scripts.join(", ")})`;
+  return {
+    detail: `${label} passed`,
+    name,
+    passed: true,
+  };
+}
+
 function runMoonCheck(
   sandboxDir: string,
   name: string,
@@ -485,15 +581,41 @@ export function gradeSandbox(
 
   if (options.runCommands ?? true) {
     const id = evalCase.moduleName;
-    const moduleTargets = [
-      `${id}:prepare`,
-      `${id}:format-check`,
-      `${id}:lint`,
-      `${id}:typecheck`,
-      `${id}:test`,
-      ...(evalCase.publish ? [`${id}:build`] : []),
-    ];
-    checks.push(runMoonCheck(gradedRoot, "module-checks", moduleTargets));
+    if (evalCase.usesMoon) {
+      const moduleTargets = [
+        `${id}:prepare`,
+        `${id}:format-check`,
+        `${id}:lint`,
+        `${id}:typecheck`,
+        `${id}:test`,
+        ...(evalCase.publish ? [`${id}:build`] : []),
+      ];
+      checks.push(runMoonCheck(gradedRoot, "module-checks", moduleTargets));
+    } else {
+      const pkg = readPackageManifest(
+        path.join(gradedRoot, "modules", id, "package.json")
+      );
+      const scriptNames = new Set(pkg?.scripts.map(([name]) => name));
+      const formatScript = scriptNames.has("format:check")
+        ? "format:check"
+        : "format-check";
+      const scripts = [
+        "prepare",
+        formatScript,
+        "lint",
+        "typecheck",
+        "test",
+        ...(evalCase.publish ? ["build"] : []),
+      ];
+      checks.push(
+        runPnpmScriptsCheck(
+          gradedRoot,
+          "module-checks",
+          evalCase.packageName,
+          scripts
+        )
+      );
+    }
 
     if (evalCase.publish) {
       const distModule = path.join(
@@ -519,7 +641,18 @@ export function gradeSandbox(
     }
 
     checks.push(
-      runMoonCheck(gradedRoot, "existing-repo-checks", evalCase.existingChecks)
+      evalCase.usesMoon
+        ? runMoonCheck(
+            gradedRoot,
+            "existing-repo-checks",
+            evalCase.existingChecks
+          )
+        : runPnpmScriptsCheck(
+            gradedRoot,
+            "existing-repo-checks",
+            undefined,
+            evalCase.existingChecks
+          )
     );
   }
 
