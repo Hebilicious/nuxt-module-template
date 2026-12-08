@@ -69,7 +69,11 @@ function shouldCopyFromRepo(repoRoot: string, sourcePath: string): boolean {
   if (normalized === ".moon/cache" || normalized.startsWith(".moon/cache/")) {
     return false;
   }
-  return !normalized.split("/").some((segment) => SKIP_COPY_NAMES.has(segment));
+  return !normalized
+    .split("/")
+    .some(
+      (segment) => SKIP_COPY_NAMES.has(segment) || segment.startsWith("_tmp_")
+    );
 }
 
 interface RootCatalogVersions {
@@ -135,10 +139,13 @@ function writeFile(root: string, relativePath: string, content: string): void {
 function seedFreshRepo(options: SeedOptions): void {
   mkdirSync(options.destination, { recursive: true });
   for (const entry of readdirSync(options.repoRoot)) {
-    if (SKIP_COPY_NAMES.has(entry)) {
+    if (SKIP_COPY_NAMES.has(entry) || entry.startsWith("_tmp_")) {
       continue;
     }
     const sourcePath = path.join(options.repoRoot, entry);
+    if (!existsSync(sourcePath)) {
+      continue;
+    }
     const targetPath = path.join(options.destination, entry);
     cpSync(sourcePath, targetPath, {
       filter: (candidate) => shouldCopyFromRepo(options.repoRoot, candidate),

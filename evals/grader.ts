@@ -437,17 +437,39 @@ function runMoonCheck(
   };
 }
 
+function resolveGradedRoot(sandboxDir: string, evalCase: EvalCase): string {
+  const directModule = path.join(sandboxDir, "modules", evalCase.moduleName);
+  if (existsSync(directModule)) {
+    return sandboxDir;
+  }
+  // Agents following AGENTS.md may create their module inside `.worktrees/<branch>`.
+  const worktreesDir = path.join(sandboxDir, ".worktrees");
+  if (!existsSync(worktreesDir)) {
+    return sandboxDir;
+  }
+  const matches = readdirSync(worktreesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => path.join(worktreesDir, entry.name))
+    .filter((worktreePath) =>
+      existsSync(path.join(worktreePath, "modules", evalCase.moduleName))
+    );
+  return matches.length === 1 && matches[0] !== undefined
+    ? matches[0]
+    : sandboxDir;
+}
+
 export function gradeSandbox(
   sandboxDir: string,
   evalCase: EvalCase,
   options: GradeOptions = {}
 ): GradeResult {
+  const gradedRoot = resolveGradedRoot(sandboxDir, evalCase);
   const checks: CheckResult[] = [
-    checkModuleLayout(sandboxDir, evalCase),
-    checkRootCleanliness(sandboxDir, evalCase),
-    checkWorkspaceWiring(sandboxDir, evalCase),
-    checkPackageContract(sandboxDir, evalCase),
-    checkFeatureImplementation(sandboxDir, evalCase),
+    checkModuleLayout(gradedRoot, evalCase),
+    checkRootCleanliness(gradedRoot, evalCase),
+    checkWorkspaceWiring(gradedRoot, evalCase),
+    checkPackageContract(gradedRoot, evalCase),
+    checkFeatureImplementation(gradedRoot, evalCase),
   ];
 
   if (options.runCommands ?? true) {
@@ -460,17 +482,17 @@ export function gradeSandbox(
       `${id}:test`,
       ...(evalCase.publish ? [`${id}:build`] : []),
     ];
-    checks.push(runMoonCheck(sandboxDir, "module-checks", moduleTargets));
+    checks.push(runMoonCheck(gradedRoot, "module-checks", moduleTargets));
 
     if (evalCase.publish) {
       const distModule = path.join(
-        sandboxDir,
+        gradedRoot,
         "modules",
         id,
         "dist/module.mjs"
       );
       const distTypes = path.join(
-        sandboxDir,
+        gradedRoot,
         "modules",
         id,
         "dist/types.d.mts"
@@ -486,7 +508,7 @@ export function gradeSandbox(
     }
 
     checks.push(
-      runMoonCheck(sandboxDir, "existing-repo-checks", evalCase.existingChecks)
+      runMoonCheck(gradedRoot, "existing-repo-checks", evalCase.existingChecks)
     );
   }
 

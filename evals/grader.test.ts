@@ -123,6 +123,36 @@ const TESTS: readonly (readonly [string, () => void])[] = [
     },
   ],
   [
+    "buildAgentCommand builds non-interactive commands for dsh and muse",
+    () => {
+      const dshCmd = buildAgentCommand({
+        agent: "dsh",
+        effort: undefined,
+        model: undefined,
+        prompt: "hello",
+      });
+      assert.deepEqual(dshCmd.slice(0, 4), [
+        "dsh",
+        "--profile",
+        "headless",
+        "--json",
+      ]);
+
+      const museCmd = buildAgentCommand({
+        agent: "muse",
+        effort: "medium",
+        model: "muse-spark-1.3",
+        prompt: "hello",
+      });
+      assert.equal(museCmd[0], "muse");
+      assert.equal(museCmd[1], "exec");
+      assert.ok(museCmd.includes("--yolo"));
+      assert.ok(museCmd.includes("--no-foreign-personal-context"));
+      assert.ok(museCmd.includes("--model"));
+      assert.ok(museCmd.includes("--reasoning-effort"));
+    },
+  ],
+  [
     "gradeSandbox passes a valid publishable module in a seeded fresh-repo sandbox",
     () => {
       const tmp = makeTempDir("nuxt-eval-fresh-");
@@ -136,6 +166,33 @@ const TESTS: readonly (readonly [string, () => void])[] = [
           repoRoot: REPO_ROOT,
         });
         writeValidBannerModule(tmp, true);
+
+        const result = gradeSandbox(tmp, freshCase, { runCommands: false });
+        assert.equal(
+          result.passed,
+          true,
+          JSON.stringify(result.checks, null, 2)
+        );
+      } finally {
+        rmSync(tmp, { force: true, recursive: true });
+      }
+    },
+  ],
+  [
+    "gradeSandbox resolves a module created inside .worktrees/<branch>",
+    () => {
+      const tmp = makeTempDir("nuxt-eval-wt-");
+      try {
+        const [freshCase] = selectCases(["fresh-repo"]);
+        assert.ok(freshCase);
+        const wtDir = path.join(tmp, ".worktrees/feat-banner");
+        seedSandbox({
+          caseId: "fresh-repo",
+          destination: wtDir,
+          installDependencies: false,
+          repoRoot: REPO_ROOT,
+        });
+        writeValidBannerModule(wtDir, true);
 
         const result = gradeSandbox(tmp, freshCase, { runCommands: false });
         assert.equal(

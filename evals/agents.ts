@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { cleanEnv } from "./env.ts";
 
-export type AgentName = "claude" | "codex" | "agy";
+export type AgentName = "claude" | "codex" | "agy" | "dsh" | "muse";
 
 export interface AgentRunOptions {
   readonly agent: AgentName;
@@ -96,6 +96,40 @@ export function buildAgentCommand(
     }
     if (hasText(options.effort)) {
       args.push("-c", `model_reasoning_effort="${options.effort}"`);
+    }
+    args.push(options.prompt);
+    return args;
+  }
+
+  if (options.agent === "dsh") {
+    return [
+      "dsh",
+      "--profile",
+      "headless",
+      "--json",
+      "--permission-mode",
+      "danger-full-access",
+      "--approval-policy",
+      "never",
+      options.prompt,
+    ];
+  }
+
+  if (options.agent === "muse") {
+    const args = [
+      "muse",
+      "exec",
+      "--json",
+      "--yolo",
+      "--no-foreign-personal-context",
+      "--no-session-log",
+      "--disable-request-user-input",
+    ];
+    if (hasText(options.model)) {
+      args.push("--model", options.model);
+    }
+    if (hasText(options.effort)) {
+      args.push("--reasoning-effort", options.effort);
     }
     args.push(options.prompt);
     return args;

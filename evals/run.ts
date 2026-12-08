@@ -40,11 +40,17 @@ const DEFAULT_TIMEOUT_MS = 20 * 60 * 1000;
 const REPO_ROOT = path.resolve(import.meta.dirname, "..");
 
 function parseAgentName(value: string): AgentName {
-  if (value === "claude" || value === "codex" || value === "agy") {
+  if (
+    value === "claude" ||
+    value === "codex" ||
+    value === "agy" ||
+    value === "dsh" ||
+    value === "muse"
+  ) {
     return value;
   }
   throw new Error(
-    `Unknown --agent "${value}". Expected one of: claude, codex, agy`
+    `Unknown --agent "${value}". Expected one of: claude, codex, agy, dsh, muse`
   );
 }
 

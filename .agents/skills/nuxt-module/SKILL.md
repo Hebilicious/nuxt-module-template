@@ -31,7 +31,44 @@ The repository must use moon 2.6+ and pnpm. Add, once:
    projects:
      globs: ["modules/*"]
    ```
-2. `pnpm-workspace.yaml`: `modules/*` in `packages`, and the `catalogs.nuxt` block, `overrides`, `allowBuilds` (`esbuild: true`), and `peerDependencyRules` from this repository's `pnpm-workspace.yaml`. Rendered modules name `catalog:nuxt` for each dependency. Read current versions from the registry rather than copying them — note that `catalogs.nuxt` pins `typescript` to 6.x (`npm view typescript@6 version`, because `@nuxt/module-builder`, mkdist and `vue-tsc` call the compiler API), `vue` to 3.6 (`npm view vue@rc version`) for Vapor, and `overrides.vite` / `overrides.vitest` to the versions bundled by `vite-plus`. If pnpm's minimum-release-age policy flags a fresh `vize` release, add its entries to `minimumReleaseAgeExclude`.
+2. `pnpm-workspace.yaml`: add `modules/*` to `packages`, plus `catalogs.nuxt`, `overrides`, `allowBuilds`, and `peerDependencyRules`. Query every version directly from the npm registry (`npm view <pkg> version`; use `npm view typescript@6 version` because `@nuxt/module-builder`, mkdist and `vue-tsc` call the TS 6 compiler API, `npm view vue@rc version` for Vue 3.6 Vapor, and match `overrides.vite` / `overrides.vitest` to the versions bundled by `vite-plus`):
+   ```yaml
+   packages:
+     - "modules/*"
+
+   catalogs:
+     nuxt:
+       "@nuxt/devtools": <latest>
+       "@nuxt/kit": <latest>
+       "@nuxt/module-builder": <latest>
+       "@nuxt/schema": <latest>
+       "@nuxt/test-utils": <latest>
+       "@vue/test-utils": <latest>
+       happy-dom: <latest>
+       nuxt: <latest>
+       typescript: <latest-6.x>
+       vite-plus: <latest>
+       vize: <latest>
+       vue: <latest-3.6-rc-or-stable>
+       vue-tsc: <latest>
+
+   overrides:
+     vite: "npm:@voidzero-dev/vite-plus-core@<vite-plus-core-version>"
+     vitest: <vite-plus-vitest-version>
+     vue: "catalog:nuxt"
+
+   allowBuilds:
+     esbuild: true
+
+   peerDependencyRules:
+     allowedVersions:
+       "@nuxt/module-builder>typescript": "6"
+       "unbuild>typescript": "6"
+       "mkdist>vue-sfc-transformer": "0.3"
+       "vite-plugin-vue-devtools>@vitejs/devtools": "0.8"
+       "@voidzero-dev/vite-plus-core>vue-tsc": "3.4"
+   ```
+   If pnpm's minimum-release-age policy flags a freshly published `vize` release, add its entries to `minimumReleaseAgeExclude`.
 3. The module's `lint` task runs `oxlint --type-aware` and `vize lint`, and its `format` tasks run `vize`. Both need to be installed in the repository; `oxlint` reads the nearest `oxlint.config.ts`. If the repository formats or lints from the root, leave `**/*.vue` to `vize` in `oxfmt.config.ts` (and exclude `modules/**` from any TypeScript 7 root `oxlint --type-aware` task).
 
 The module brings its own `.gitignore` (`.nuxt`, `.output`, `.data`, `dist`), so the root needs no Nuxt entries.
