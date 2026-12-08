@@ -31,22 +31,24 @@
   },
 {%- endif %}
   "dependencies": {
-    "@nuxt/kit": "catalog:nuxt"
+    "@nuxt/kit": "catalog:nuxt-module"
   },
   "devDependencies": {
-    "@nuxt/devtools": "catalog:nuxt",
-    "@nuxt/module-builder": "catalog:nuxt",
-    "@nuxt/schema": "catalog:nuxt",
-    "@nuxt/test-utils": "catalog:nuxt",
-    "@vue/test-utils": "catalog:nuxt",
-    "happy-dom": "catalog:nuxt",
-    "nuxt": "catalog:nuxt",
-    "tsdown": "catalog:nuxt",
-    "typescript": "catalog:nuxt",
-    "vite-plus": "catalog:nuxt",
-    "vize": "catalog:nuxt",
-    "vue": "catalog:nuxt",
-    "vue-tsc": "catalog:nuxt"
+    "@nuxt/devtools": "catalog:nuxt-module",
+    "@nuxt/module-builder": "catalog:nuxt-module",
+    "@nuxt/schema": "catalog:nuxt-module",
+    "@nuxt/test-utils": "catalog:nuxt-module",
+    "@vue/test-utils": "catalog:nuxt-module",
+    "happy-dom": "catalog:nuxt-module",
+    "nuxt": "catalog:nuxt-module",
+    "tsdown": "catalog:nuxt-module",
+    "typescript": "catalog:nuxt-module",
+    "vite": "catalog:nuxt-module",
+    "vite-plus": "catalog:nuxt-module",
+    "vitest": "catalog:nuxt-module",
+    "vize": "catalog:nuxt-module",
+    "vue": "catalog:nuxt-module",
+    "vue-tsc": "catalog:nuxt-module"
   },
   "peerDependencies": {
     "nuxt": "^4.7.0 || ^5.0.0-0"

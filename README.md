@@ -6,7 +6,7 @@
 
 _One folder holds the module, `.nuxt`, tsconfigs, playground, tests, and agent rules._
 
-[![CI](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml) [![Nuxt 4.7 · 5 ready](https://img.shields.io/badge/Nuxt-4.7%20%C2%B7%205%20ready-00dc82?logo=nuxt&logoColor=white)](https://nuxt.com) [![Vue 3.6 Vapor](https://img.shields.io/badge/Vue-3.6%20Vapor-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org) [![module-builder v2](https://img.shields.io/badge/module--builder-v2%20alpha-00dc82?logo=nuxt&logoColor=white)](https://github.com/nuxt/module-builder) [![Vite+ 1.9](https://img.shields.io/badge/Vite%2B-1.9%20%C2%B7%20Vite%208-646cff?logo=vite&logoColor=white)](https://viteplus.dev) [![pnpm 12](https://img.shields.io/badge/pnpm-12-f69220?logo=pnpm&logoColor=white)](https://pnpm.io) [![moon 2.6](https://img.shields.io/badge/moon-2.6-6f53f3)](https://moonrepo.dev) [![oxlint + vize](https://img.shields.io/badge/lint-oxlint%20%2B%20vize-111827)](https://oxc.rs) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml) [![Nuxt 4.7 · 5 ready](https://img.shields.io/badge/Nuxt-4.7%20%C2%B7%205%20ready-00dc82?logo=nuxt&logoColor=white)](https://nuxt.com) [![Vue 3.6 Vapor](https://img.shields.io/badge/Vue-3.6%20Vapor-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org) [![module-builder v2](https://img.shields.io/badge/module--builder-v2%20alpha-00dc82?logo=nuxt&logoColor=white)](https://github.com/nuxt/module-builder) [![Vite+ 1.9](https://img.shields.io/badge/Vite%2B-1.9%20%C2%B7%20Vite%208-646cff?logo=vite&logoColor=white)](https://viteplus.dev) [![pnpm 12](https://img.shields.io/badge/pnpm-12-f69220?logo=pnpm&logoColor=white)](https://pnpm.io) [![moon 2.5+](https://img.shields.io/badge/moon-2.5%2B-6f53f3)](https://moonrepo.dev) [![oxlint + vize](https://img.shields.io/badge/lint-oxlint%20%2B%20vize-111827)](https://oxc.rs) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [✨ What you get](#-what-a-module-gets) · [🚀 Use it](#-use-it) · [🤖 Agent-ready](#-agent-ready) · [🧰 Stack](#-stack) · [🛠️ Develop](#%EF%B8%8F-work-on-the-template)
 
@@ -64,14 +64,14 @@ pnpm install
 moon run greeter:test
 ```
 
-The [`nuxt-module` skill](.agents/skills/nuxt-module/SKILL.md) has the exact `pnpm-workspace.yaml` catalog, overrides, and peer-dependency rules to add once, plus recipes for every feature type.
+The [`nuxt-module` skill](.agents/skills/nuxt-module/SKILL.md) has the exact `pnpm-workspace.yaml` `nuxt-module` catalog and peer-dependency rules to add once, plus recipes for every feature type.
 
 ### Option C — Add to a monorepo that doesn't use moon
 
 You don't need moon in your monorepo to use the module layout:
 
 1. Copy [`modules/example/`](modules/example) into your workspace (for example `modules/greeter/`) and remove its `moon.yml`.
-2. Replace `@hebilicious/nuxt-example` / `example` with your package name and kebab-case module id, and replace `catalog:nuxt` specs with pinned versions (or your own catalog).
+2. Replace `@hebilicious/nuxt-example` / `example` with your package name and kebab-case module id, and replace `catalog:nuxt-module` specs with pinned versions (or your own catalog).
 3. Wire the module's commands into whatever task runner or `package.json` scripts your monorepo uses:
 
 | Step | Command |
@@ -100,7 +100,7 @@ Everything Nuxt — `.nuxt/`, `.output/`, `tsconfig.json`, `tsconfig.test.json`,
 | **Vue & bundler** | Vue 3.6 Vapor · Vite+ 1.9 (Vite 8, Vitest 5) |
 | **TypeScript** | TypeScript 7 at the repository root · TypeScript 6 inside modules (`vue-tsc -b`) |
 | **Lint & format** | Ultracite on `oxlint` (type-aware + vendored anti-slop rules) and `oxfmt` · `vize` for Vue |
-| **Tooling & hooks** | `proto` · `pnpm` 12 (exact catalog pins) · `moon` 2.6 · `hk` · `gommage` · `release-please` |
+| **Tooling & hooks** | `proto` · `pnpm` 12 (exact catalog pins) · `moon` 2.5+ · `hk` · `gommage` · `release-please` |
 
 ## 🛠️ Work on the template
 

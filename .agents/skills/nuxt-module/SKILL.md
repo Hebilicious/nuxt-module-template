@@ -22,7 +22,7 @@ moon run greeter:test
 
 ## Use the template in another monorepo
 
-The repository must use moon 2.6+ and pnpm. Add, once:
+The repository must use moon 2.5+ and pnpm. Add, once:
 
 1. `.moon/workspace.yml`, the template location (pin a release tag) and the projects glob:
    ```yaml
@@ -31,13 +31,13 @@ The repository must use moon 2.6+ and pnpm. Add, once:
    projects:
      globs: ["modules/*"]
    ```
-2. `pnpm-workspace.yaml`: add `modules/*` to `packages`, plus `catalogs.nuxt`, `overrides`, `allowBuilds`, and `peerDependencyRules`. Query every version directly from the npm registry (`npm view <pkg> version`; use `npm view @nuxt/module-builder@alpha version` for v2, `npm view typescript@6 version` because `@nuxt/module-builder` v2 and `vue-tsc` currently require TS 6, `npm view vue@rc version` for Vue 3.6 Vapor, and match `overrides.vite` / `overrides.vitest` to the versions bundled by `vite-plus`):
+2. `pnpm-workspace.yaml`: add `modules/*` to `packages`, plus `catalogs.nuxt-module`, `allowBuilds`, and `peerDependencyRules` (no global `overrides`, so sibling packages keep their own `vue` / `vite` / `vitest` versions). Query every version directly from the npm registry (`npm view <pkg> version`; use `npm view @nuxt/module-builder@alpha version` for v2, `npm view typescript@6 version` because `@nuxt/module-builder` v2 and `vue-tsc` currently require TS 6, `npm view vue@rc version` for Vue 3.6 Vapor, and match `vite` / `vitest` in `catalogs.nuxt-module` to the versions bundled by `vite-plus` so `@nuxt/test-utils` and `vp test` share one Vitest instance):
    ```yaml
    packages:
      - "modules/*"
 
    catalogs:
-     nuxt:
+     nuxt-module:
        "@nuxt/devtools": <latest>
        "@nuxt/kit": <latest>
        "@nuxt/module-builder": <latest-2.x-alpha>
@@ -48,15 +48,12 @@ The repository must use moon 2.6+ and pnpm. Add, once:
        nuxt: <latest>
        tsdown: <latest>
        typescript: <latest-6.x>
+       vite: "npm:@voidzero-dev/vite-plus-core@<vite-plus-core-version>"
        vite-plus: <latest>
+       vitest: <vite-plus-vitest-version>
        vize: <latest>
        vue: <latest-3.6-rc-or-stable>
        vue-tsc: <latest>
-
-   overrides:
-     vite: "npm:@voidzero-dev/vite-plus-core@<vite-plus-core-version>"
-     vitest: <vite-plus-vitest-version>
-     vue: "catalog:nuxt"
 
    allowBuilds:
      esbuild: true
@@ -75,7 +72,7 @@ The module brings its own `.gitignore` (`.nuxt`, `.output`, `.data`, `dist`), so
 
 You do not need `moon` or `proto` to use the module layout in a plain pnpm monorepo:
 
-1. Add `modules/*`, `catalogs.nuxt`, `overrides`, `allowBuilds`, and `peerDependencyRules` (from the YAML block above) to `pnpm-workspace.yaml` (or pin the same registry versions directly if the repository does not use pnpm catalogs). In `oxfmt.config.ts`, leave `**/*.vue` to `vize`, and exclude `modules/**` from any root TypeScript 7 `oxlint --type-aware` or `tsc` check.
+1. Add `modules/*`, `catalogs.nuxt-module`, `allowBuilds`, and `peerDependencyRules` (from the YAML block above) to `pnpm-workspace.yaml` (or pin the same registry versions directly if the repository does not use pnpm catalogs). In `oxfmt.config.ts`, leave `**/*.vue` to `vize`, and exclude `modules/**` from any root TypeScript 7 `oxlint --type-aware` or `tsc` check.
 2. Fetch `modules/example/` from `github.com/Hebilicious/nuxt-module-template` (at a tagged release or branch, e.g. `git clone --depth 1 --branch <ref> https://github.com/Hebilicious/nuxt-module-template.git <tmp>` and copy `modules/example/` to `modules/<name>/`), then remove `moon.yml` and do not add `.moon/` or `.prototools` to the repository.
 3. Update `modules/<name>/`:
    - Rename `@hebilicious/nuxt-example` and `example` / `Example` to your package name and module id across `package.json`, `src/`, `playground/`, `test/`, `README.md`, and `AGENTS.md`.

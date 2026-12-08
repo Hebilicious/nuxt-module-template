@@ -37,4 +37,4 @@ In development, `exports` points at `src/module.ts` and `.nuxt/module-builder/ty
 
 ## Types
 
-TypeScript here is 6 (`catalog:nuxt`), not the repository's 7: `@nuxt/module-builder` v2 alpha and `vue-tsc` currently require TypeScript 6.
+TypeScript here is 6 (`catalog:nuxt-module`), not the repository's 7: `@nuxt/module-builder` v2 alpha and `vue-tsc` currently require TypeScript 6.
