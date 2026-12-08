@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: moon run app:verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        # The authorship check reads the commits a branch adds to origin/main, so it needs the full history.
+        with:
+          fetch-depth: 0
+
+      # proto installs the Node, pnpm, hk and moon that .prototools pins.
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+        with:
+          auto-install: true
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: moon run app:verify

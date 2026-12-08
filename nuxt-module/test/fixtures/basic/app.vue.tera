@@ -1,0 +1,10 @@
+<script setup lang="ts">
+const { ${{ name | camel_case }}Greet } = useNuxtApp();
+</script>
+
+<template>
+  <main>
+    <{{ name | pascal_case }}Greeting name="fixture" />
+    <p class="plugin-greeting">{% raw %}{{ {% endraw %}${{ name | camel_case }}Greet("plugin"){% raw %} }}{% endraw %}</p>
+  </main>
+</template>

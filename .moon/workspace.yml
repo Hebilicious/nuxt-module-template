@@ -1,0 +1,31 @@
+projects:
+  globs: ["modules/*"]
+  sources:
+    app: "."
+    evals: "evals"
+
+defaultProject: "app"
+telemetry: false
+versionConstraint: ">=2.6.8 <2.7.0"
+
+vcs:
+  defaultBranch: "main"
+
+generator:
+  # Each top-level folder with a template.yml is a template, which is also the layout a `git://` locator expects.
+  templates: ["./"]
+
+hasher:
+  walkStrategy: "glob"
+  ignorePatterns:
+    - "**/node_modules/**"
+    - "**/.nuxt/**"
+    - "**/.output/**"
+    - "**/.vize/**"
+    - "**/dist/**"
+    - ".artifacts/**"
+    - ".tmp/**"
+
+pipeline:
+  installDependencies:
+    - "javascript"

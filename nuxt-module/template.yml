@@ -1,0 +1,24 @@
+$schema: "https://moonrepo.dev/schemas/template.json"
+title: "Nuxt module"
+description: |
+  A Nuxt 4 (Nuxt 5 ready) module as a moon project: module, Vapor component, composable, server route, playground,
+  fixture tests, and the moon tasks that prepare, type-check, lint, test and (when published) build it. Everything Nuxt
+  lives in the project; the workspace only lists it.
+destination: "modules/[name]"
+variables:
+  name:
+    type: "string"
+    required: true
+    prompt: "Module name, in kebab-case (the moon project id, the config key in camelCase)?"
+  package:
+    type: "string"
+    required: true
+    prompt: "npm package name (for example @acme/nuxt-greeting)?"
+  description:
+    type: "string"
+    default: "A Nuxt module."
+    prompt: "One-line description?"
+  publish:
+    type: "boolean"
+    default: false
+    prompt: "Publish to npm? (no: the package exports its source and is never built)"

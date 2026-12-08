@@ -1,0 +1,25 @@
+language: "typescript"
+layer: "automation"
+tags: ["evals"]
+
+project:
+  title: "evals"
+  description: "Agent evaluations proving that real coding agents can scaffold and extend Nuxt modules from a fresh repo and from an existing monorepo."
+
+toolchains:
+  default: ["javascript", "node", "pnpm"]
+
+tasks:
+  test:
+    description: "Run deterministic unit tests for the eval grader and sandbox seeders."
+    command: "node"
+    args: ["grader.test.ts"]
+    inputs: ["*.ts"]
+
+  run:
+    description: "Run live agent evals against seeded sandboxes; pass --case, --agent, --model, --effort, --out, --template-ref after --."
+    command: "node"
+    args: ["run.ts"]
+    options:
+      cache: false
+      runInCI: "skip"

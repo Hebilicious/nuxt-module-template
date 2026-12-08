@@ -1,0 +1,32 @@
+name: Release
+
+# The template is released as git tags, which `git://github.com/Hebilicious/nuxt-module-template#vX.Y.Z` pins in a
+# consumer's `.moon/workspace.yml`. Nothing is published to npm: modules/example only proves the template.
+#
+# GitHub starts no workflows for tags that GITHUB_TOKEN makes, and holds the checks of pull requests that GITHUB_TOKEN
+# opens, so release-please writes with a heb-release App token.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: release-please
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}

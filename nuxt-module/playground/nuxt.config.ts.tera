@@ -1,0 +1,10 @@
+import { defineNuxtConfig } from "nuxt/config";
+
+import {{ name | camel_case }}Module from "../src/module.ts";
+
+export default defineNuxtConfig({
+  compatibilityDate: "latest",
+  devtools: { enabled: true },
+  {{ name | camel_case }}: { greeting: "Hello from the playground" },
+  modules: [{{ name | camel_case }}Module],
+});

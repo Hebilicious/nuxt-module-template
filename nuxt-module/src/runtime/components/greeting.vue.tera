@@ -1,0 +1,10 @@
+<script setup lang="ts" vapor>
+import { useGreeting } from "../composables/use-greeting";
+
+const { name } = defineProps<{ name: string }>();
+const { greet } = useGreeting();
+</script>
+
+<template>
+  <p class="{{ name }}-greeting">{% raw %}{{ greet(name) }}{% endraw %}</p>
+</template>

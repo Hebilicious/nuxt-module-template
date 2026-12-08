@@ -1,0 +1,12 @@
+<script setup lang="ts">
+const { ${{ name | camel_case }}Greet } = useNuxtApp();
+const { data } = await useFetch("/api/{{ name }}/greeting", { query: { name: "playground" } });
+</script>
+
+<template>
+  <main>
+    <{{ name | pascal_case }}Greeting name="playground" />
+    <p>{% raw %}{{ {% endraw %}${{ name | camel_case }}Greet("plugin"){% raw %} }}{% endraw %}</p>
+    <p>{% raw %}{{ data?.message }}{% endraw %}</p>
+  </main>
+</template>

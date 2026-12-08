@@ -1,0 +1,48 @@
+import {
+  addComponentsDir,
+  addImportsDir,
+  addPlugin,
+  addServerHandler,
+  createResolver,
+  defineNuxtModule,
+} from "@nuxt/kit";
+
+export interface ModuleOptions {
+  /** The greeting `useGreeting()` and `/api/{{ name }}/greeting` answer with. */
+  greeting: string;
+}
+
+declare module "nuxt/schema" {
+  interface PublicRuntimeConfig {
+    {{ name | camel_case }}: Pick<ModuleOptions, "greeting">;
+  }
+}
+
+export default defineNuxtModule<ModuleOptions>({
+  meta: {
+    name: "{{ package }}",
+    configKey: "{{ name | camel_case }}",
+    compatibility: { nuxt: ">=4.7.0" },
+  },
+  defaults: {
+    greeting: "Hello",
+  },
+  setup(options, nuxt) {
+    const resolver = createResolver(import.meta.url);
+    const resolve = (path: string) => resolver.resolve(path);
+
+    nuxt.options.runtimeConfig.public.{{ name | camel_case }} = { greeting: options.greeting };
+
+    // No file extensions: module-builder compiles `.ts` to `.js` in dist, and Nuxt resolves either.
+    addPlugin(resolve("./runtime/plugin"));
+    addImportsDir(resolve("./runtime/composables"));
+    addComponentsDir({
+      path: resolve("./runtime/components"),
+      prefix: "{{ name | pascal_case }}",
+    });
+    addServerHandler({
+      route: "/api/{{ name }}/greeting",
+      handler: { nuxt: resolve("./runtime/server/api/greeting.get") },
+    });
+  },
+});
