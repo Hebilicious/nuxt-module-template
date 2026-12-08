@@ -1,6 +1,6 @@
 import { defineNuxtConfig } from "nuxt/config";
 
-import {{ name | camel_case }}Module from "../src/module";
+import {{ name | camel_case }}Module from "../src/module.ts";
 
 export default defineNuxtConfig({
   compatibilityDate: "latest",

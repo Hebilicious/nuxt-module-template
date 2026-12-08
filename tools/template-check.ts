@@ -5,7 +5,13 @@
  * - the unpublished render's `package.json` is not valid JSON or still points at `dist`.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import path from "node:path";
 
 const root = path.join(import.meta.dirname, "..");
@@ -107,6 +113,11 @@ function unpublishedProblems(directory: string): string[] {
   if (/^\s+build:/mu.test(moonConfig)) {
     problems.push(
       "moon.yml: the unpublished render still defines a build task"
+    );
+  }
+  if (existsSync(path.join(directory, "tsdown.config.ts"))) {
+    problems.push(
+      "tsdown.config.ts: the unpublished render should not include tsdown.config.ts"
     );
   }
   return problems;

@@ -32,13 +32,22 @@ function writeValidBannerModule(sandboxDir: string, publish: boolean): void {
         devDependencies: { nuxt: "catalog:nuxt" },
         exports: {
           ".": {
-            import: "./dist/module.mjs",
-            types: "./dist/types.d.mts",
+            import: "./src/module.ts",
+            types: "./.nuxt/module-builder/types.d.mts",
           },
         },
         files: ["dist"],
-        main: "./dist/module.mjs",
+        main: "./src/module.ts",
         name: "@acme/nuxt-banner",
+        publishConfig: {
+          exports: {
+            ".": {
+              import: "./dist/module.mjs",
+              types: "./dist/types.d.mts",
+            },
+          },
+          main: "./dist/module.mjs",
+        },
         type: "module",
         version: "0.0.0",
       }

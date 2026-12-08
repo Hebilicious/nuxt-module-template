@@ -6,12 +6,12 @@ A [moon](https://moonrepo.dev) code generation template for **Nuxt 4 modules**. 
 
 ## What a module gets
 
-- 🧩 `src/module.ts` on `@nuxt/kit` 4.7, with typed options, `defaults` and typed public runtime config
-- ⚡ A Vue Vapor component, an auto-imported composable, a plugin and a Nitro server route, each one proven by a test
-- 🧪 Tests that boot a real Nuxt app from `test/fixtures` with `@nuxt/test-utils`, run by Vite+ (`vp test`)
+- 🧩 `src/module.ts` on `@nuxt/kit` 4.7, ready for Nuxt 5 (`nuxt/server`, `compatibilityVersion: 5` tests, Node-native module code)
+- ⚡ A Vue Vapor component, an auto-imported composable, a plugin and a portable `nuxt/server` route, each one proven by tests
+- 🧪 Tests that boot a real Nuxt app from `test/fixtures` with `@nuxt/test-utils` under both Nuxt 4 and Nuxt 5 compatibility mode, run by Vite+ (`vp test`)
 - 🛝 A playground for `nuxi dev`
-- 🏗️ Optional publishing: `--publish` adds a `@nuxt/module-builder` build. Without it, the package exports its source and an app in the same monorepo loads it with no build step.
-- 🌙 moon tasks: `prepare`, `dev`, `typecheck` (vue-tsc), `lint` (oxlint + vize), `format`, `test`, `build`
+- 🏗️ Optional publishing: `--publish` adds a `tsdown` + `@nuxt/module-builder` v2 build with `publishConfig` (`exports` still points at source in development so monorepo apps load it with no build step).
+- 🌙 moon tasks: `prepare`, `dev`, `typecheck` (`vue-tsc -b`), `lint` (oxlint + vize), `format`, `test`, `build`
 - 🤖 Its own `AGENTS.md`, which goes wherever the module goes
 
 ## Use it in your monorepo
@@ -54,7 +54,7 @@ moon run example:dev         # the playground
 
 ## Stack
 
-moon 2.6 and proto · pnpm 12 with exact pins in catalogs · Nuxt 4.7 · Vue 3.6 Vapor · Vite+ 1.9 (Vite 8, Vitest 5) · TypeScript 7 for the repository, 6 inside modules (`@nuxt/module-builder`, mkdist and vue-tsc need the compiler API) · Ultracite on oxlint and oxfmt · vize · hk and gommage · release-please
+moon 2.6 and proto · pnpm 12 with exact pins in catalogs · Nuxt 4.7 (Nuxt 5 ready) · `@nuxt/module-builder` v2 alpha + `tsdown` · Vue 3.6 Vapor · Vite+ 1.9 (Vite 8, Vitest 5) · TypeScript 7 for the repository, 6 inside modules · Ultracite on oxlint and oxfmt · vize · hk and gommage · release-please
 
 ## Releases
 

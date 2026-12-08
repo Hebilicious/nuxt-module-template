@@ -1,5 +1,4 @@
-import { defineEventHandler, getQuery } from "h3";
-import { useRuntimeConfig } from "nitropack/runtime";
+import { defineHandler, getQuery, useRuntimeConfig } from "nuxt/server";
 
 // BOUNDARY: a query value arrives as a string, a repeated parameter as an array, and an absent one as undefined; only
 // a single string names someone.
@@ -8,7 +7,7 @@ function requestedName(value: unknown): string {
 }
 
 /** GET /api/{{ name }}/greeting?name=… answers `{ message }` with the configured greeting. */
-export default defineEventHandler((event) => {
-  const { greeting } = useRuntimeConfig(event).public.{{ name | camel_case }};
+export default defineHandler((event) => {
+  const { greeting } = useRuntimeConfig().public.{{ name | camel_case }};
   return { message: `${greeting}, ${requestedName(getQuery(event).name)}!` };
 });

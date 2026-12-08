@@ -26,6 +26,7 @@ interface PackageManifest {
   readonly privateFlag: boolean | undefined;
   readonly hasScripts: boolean;
   readonly exportsJson: string;
+  readonly publishConfigJson: string;
   readonly dependencies: readonly (readonly [string, string])[];
   readonly devDependencies: readonly (readonly [string, string])[];
   readonly peerDependencies: readonly (readonly [string, string])[];
@@ -87,6 +88,7 @@ function readPackageManifest(filePath: string): PackageManifest | null {
   const rawName = fields.get("name");
   const rawPrivate = fields.get("private");
   const rawExports = fields.get("exports");
+  const rawPublishConfig = fields.get("publishConfig");
   return {
     dependencies: readStringEntries(fields.get("dependencies")),
     devDependencies: readStringEntries(fields.get("devDependencies")),
@@ -95,6 +97,7 @@ function readPackageManifest(filePath: string): PackageManifest | null {
     name: typeof rawName === "string" ? rawName : undefined,
     peerDependencies: readStringEntries(fields.get("peerDependencies")),
     privateFlag: typeof rawPrivate === "boolean" ? rawPrivate : undefined,
+    publishConfigJson: JSON.stringify(rawPublishConfig ?? null),
   };
 }
 
@@ -244,9 +247,12 @@ function checkPackageContract(
     if (pkg.privateFlag === true) {
       problems.push("publishable module must not set private: true");
     }
-    if (!pkg.exportsJson.includes("./dist/module.mjs")) {
+    const publishesDist =
+      pkg.exportsJson.includes("./dist/module.mjs") ||
+      pkg.publishConfigJson.includes("./dist/module.mjs");
+    if (!publishesDist) {
       problems.push(
-        "publishable module exports must point at ./dist/module.mjs"
+        "publishable module exports or publishConfig.exports must point at ./dist/module.mjs"
       );
     }
     if (!hasBuildTask) {
@@ -258,6 +264,11 @@ function checkPackageContract(
     }
     if (!pkg.exportsJson.includes("./src/module.ts")) {
       problems.push("unpublished module exports must point at ./src/module.ts");
+    }
+    if (pkg.publishConfigJson.includes("./dist/")) {
+      problems.push(
+        "unpublished module must not define publishConfig for dist"
+      );
     }
     if (hasBuildTask) {
       problems.push("unpublished module moon.yml must not define a build task");

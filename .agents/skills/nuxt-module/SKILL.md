@@ -31,7 +31,7 @@ The repository must use moon 2.6+ and pnpm. Add, once:
    projects:
      globs: ["modules/*"]
    ```
-2. `pnpm-workspace.yaml`: add `modules/*` to `packages`, plus `catalogs.nuxt`, `overrides`, `allowBuilds`, and `peerDependencyRules`. Query every version directly from the npm registry (`npm view <pkg> version`; use `npm view typescript@6 version` because `@nuxt/module-builder`, mkdist and `vue-tsc` call the TS 6 compiler API, `npm view vue@rc version` for Vue 3.6 Vapor, and match `overrides.vite` / `overrides.vitest` to the versions bundled by `vite-plus`):
+2. `pnpm-workspace.yaml`: add `modules/*` to `packages`, plus `catalogs.nuxt`, `overrides`, `allowBuilds`, and `peerDependencyRules`. Query every version directly from the npm registry (`npm view <pkg> version`; use `npm view @nuxt/module-builder@alpha version` for v2, `npm view typescript@6 version` because `@nuxt/module-builder` v2 and `vue-tsc` currently require TS 6, `npm view vue@rc version` for Vue 3.6 Vapor, and match `overrides.vite` / `overrides.vitest` to the versions bundled by `vite-plus`):
    ```yaml
    packages:
      - "modules/*"
@@ -40,12 +40,13 @@ The repository must use moon 2.6+ and pnpm. Add, once:
      nuxt:
        "@nuxt/devtools": <latest>
        "@nuxt/kit": <latest>
-       "@nuxt/module-builder": <latest>
+       "@nuxt/module-builder": <latest-2.x-alpha>
        "@nuxt/schema": <latest>
        "@nuxt/test-utils": <latest>
        "@vue/test-utils": <latest>
        happy-dom: <latest>
        nuxt: <latest>
+       tsdown: <latest>
        typescript: <latest-6.x>
        vite-plus: <latest>
        vize: <latest>
@@ -62,13 +63,10 @@ The repository must use moon 2.6+ and pnpm. Add, once:
 
    peerDependencyRules:
      allowedVersions:
-       "@nuxt/module-builder>typescript": "6"
-       "unbuild>typescript": "6"
-       "mkdist>vue-sfc-transformer": "0.3"
        "vite-plugin-vue-devtools>@vitejs/devtools": "0.8"
        "@voidzero-dev/vite-plus-core>vue-tsc": "3.4"
    ```
-   If pnpm's minimum-release-age policy flags a freshly published `vize` release, add its entries to `minimumReleaseAgeExclude`.
+   If pnpm's minimum-release-age policy flags a freshly published `vize` or `@nuxt/module-builder` release, add its entries to `minimumReleaseAgeExclude`.
 3. The module's `lint` task runs `oxlint --type-aware` and `vize lint`, and its `format` tasks run `vize`. Both need to be installed in the repository; `oxlint` reads the nearest `oxlint.config.ts`. If the repository formats or lints from the root, leave `**/*.vue` to `vize` in `oxfmt.config.ts` (and exclude `modules/**` from any TypeScript 7 root `oxlint --type-aware` task).
 
 The module brings its own `.gitignore` (`.nuxt`, `.output`, `.data`, `dist`), so the root needs no Nuxt entries.
@@ -82,11 +80,11 @@ Each feature gets a test in `test/` that boots a fixture and observes it the way
 | Option | `ModuleOptions` and `defaults` in `src/module.ts`; runtime values go through `runtimeConfig.public.<configKey>` (typed by the `PublicRuntimeConfig` augmentation) | `defineNuxtModule` | A fixture setting the option, and a test that observes its effect |
 | Composable | `src/runtime/composables/<name>.ts` | `addImportsDir` (already set up) | A component or page in a fixture that renders its result |
 | Component | `src/runtime/components/<name>.vue`, `<script setup lang="ts" vapor>` | `addComponentsDir` with the module's prefix (already set up) | `$fetch('/')` contains its server-rendered HTML |
-| Server route | `src/runtime/server/api/<route>.<method>.ts`, importing from `h3` and `nitropack/runtime` | `addServerHandler` in `src/module.ts` | `$fetch('/api/<name>/<route>')` answers what it should |
+| Server route | `src/runtime/server/api/<route>.<method>.ts`, importing from `nuxt/server` | `addServerHandler({ route, handler: { nuxt: resolve(...) } })` in `src/module.ts` | `$fetch('/api/<name>/<route>')` answers what it should |
 | Plugin | `src/runtime/plugin.ts` or a new file beside it | `addPlugin` | A fixture page that uses what it provides |
-| Hook | `nuxt.hook(...)` in `setup` | - | The output the hook changes, observed in a fixture |
+| Hook | `nuxt.hook(...)` in `setup` (do not assume client builds before server under Nuxt 5's Vite Environment API) | - | The output the hook changes, observed in a fixture |
 
-Runtime code imports from `#app` (Vue app) or `h3` / `nitropack/runtime` (server), never from `#imports`, `nuxt` or `@nuxt/kit`. `#imports` in a server file resolves to the app's imports when the app project type-checks it through the generated route types.
+Runtime code imports from `#app` (Vue app) or `nuxt/server` (portable server helpers across Nitro v2, Nitro v3, and Nuxt 5 server builders), never from `#imports`, `nuxt` or `@nuxt/kit`. Module code (`src/module.ts` and anything it imports at build time) loads directly with Node in Nuxt 5 (no `jiti`), so keep it Node-erasable TypeScript with explicit `.ts` extensions on relative imports.
 
 Then run `moon run <name>:typecheck <name>:lint <name>:test`.
 

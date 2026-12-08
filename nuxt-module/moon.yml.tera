@@ -14,6 +14,7 @@ fileGroups:
     - "src/**/*"
     - "package.json"
     - "tsconfig.json"
+    - "tsconfig.test.json"
   evidence:
     - "test/**/*"
     - "vitest.config.ts"
@@ -35,16 +36,15 @@ tasks:
     preset: "server"
 {% if publish %}
   build:
-    description: "Build the publishable module into dist with @nuxt/module-builder."
-    command: "nuxt-module-build"
-    args: ["build"]
+    description: "Build the publishable module into dist with tsdown and @nuxt/module-builder."
+    command: "tsdown"
     deps: ["prepare"]
-    inputs: ["@group(sources)"]
+    inputs: ["@group(sources)", "tsdown.config.ts"]
     outputs: ["dist/**/*"]
 {% endif %}
   typecheck:
-    description: "Type-check the module, its Nitro server runtime and the playground with vue-tsc."
-    script: "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p src/runtime/server/tsconfig.json && vue-tsc --noEmit -p playground/tsconfig.json"
+    description: "Type-check the module, its app/server runtimes, tests, and playground with vue-tsc."
+    script: "vue-tsc -b --noEmit && vue-tsc --noEmit -p playground/tsconfig.json"
     deps: ["prepare"]
     inputs: ["@group(sources)", "@group(evidence)", "@group(playground)"]
 

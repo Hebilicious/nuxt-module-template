@@ -22,7 +22,7 @@ export default defineNuxtModule<ModuleOptions>({
   meta: {
     name: "@hebilicious/nuxt-example",
     configKey: "example",
-    compatibility: { nuxt: ">=4.0.0" },
+    compatibility: { nuxt: ">=4.7.0" },
   },
   defaults: {
     greeting: "Hello",
@@ -42,7 +42,7 @@ export default defineNuxtModule<ModuleOptions>({
     });
     addServerHandler({
       route: "/api/example/greeting",
-      handler: resolve("./runtime/server/api/greeting.get"),
+      handler: { nuxt: resolve("./runtime/server/api/greeting.get") },
     });
   },
 });

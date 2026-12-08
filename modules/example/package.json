@@ -7,11 +7,20 @@
     "dist"
   ],
   "type": "module",
-  "main": "./dist/module.mjs",
+  "main": "./src/module.ts",
   "exports": {
     ".": {
-      "types": "./dist/types.d.mts",
-      "import": "./dist/module.mjs"
+      "types": "./.nuxt/module-builder/types.d.mts",
+      "import": "./src/module.ts"
+    }
+  },
+  "publishConfig": {
+    "main": "./dist/module.mjs",
+    "exports": {
+      ".": {
+        "types": "./dist/types.d.mts",
+        "import": "./dist/module.mjs"
+      }
     }
   },
   "dependencies": {
@@ -25,6 +34,7 @@
     "@vue/test-utils": "catalog:nuxt",
     "happy-dom": "catalog:nuxt",
     "nuxt": "catalog:nuxt",
+    "tsdown": "catalog:nuxt",
     "typescript": "catalog:nuxt",
     "vite-plus": "catalog:nuxt",
     "vize": "catalog:nuxt",
@@ -32,6 +42,6 @@
     "vue-tsc": "catalog:nuxt"
   },
   "peerDependencies": {
-    "nuxt": "^4.0.0"
+    "nuxt": "^4.7.0 || ^5.0.0-0"
   }
 }
