@@ -1,0 +1,3 @@
+<template>
+  <{{ name | pascal_case }}Greeting name="fixture" />
+</template>

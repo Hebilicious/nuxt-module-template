@@ -1,0 +1,37 @@
+{
+  "name": "@hebilicious/nuxt-example",
+  "version": "0.0.0",
+  "description": "An example Nuxt module, rendered from the nuxt-module template.",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/module.mjs",
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+  "dependencies": {
+    "@nuxt/kit": "catalog:nuxt"
+  },
+  "devDependencies": {
+    "@nuxt/devtools": "catalog:nuxt",
+    "@nuxt/module-builder": "catalog:nuxt",
+    "@nuxt/schema": "catalog:nuxt",
+    "@nuxt/test-utils": "catalog:nuxt",
+    "@vue/test-utils": "catalog:nuxt",
+    "happy-dom": "catalog:nuxt",
+    "nuxt": "catalog:nuxt",
+    "typescript": "catalog:nuxt",
+    "vite-plus": "catalog:nuxt",
+    "vize": "catalog:nuxt",
+    "vue": "catalog:nuxt",
+    "vue-tsc": "catalog:nuxt"
+  },
+  "peerDependencies": {
+    "nuxt": "^4.0.0"
+  }
+}

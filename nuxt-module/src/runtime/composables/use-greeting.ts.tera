@@ -1,0 +1,8 @@
+import { useRuntimeConfig } from "#app";
+
+/** Greets a name with the greeting configured under `{{ name | camel_case }}.greeting`. */
+export function useGreeting() {
+  const { greeting } = useRuntimeConfig().public.{{ name | camel_case }};
+  const greet = (name: string) => `${greeting}, ${name}!`;
+  return { greet, greeting };
+}

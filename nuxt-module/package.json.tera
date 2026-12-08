@@ -1,0 +1,45 @@
+{
+  "name": "{{ package }}",
+  "version": "0.0.0",
+  "description": "{{ description }}",
+  "license": "MIT",
+{%- if publish %}
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "main": "./dist/module.mjs",
+  "exports": {
+    ".": {
+      "types": "./dist/types.d.mts",
+      "import": "./dist/module.mjs"
+    }
+  },
+{%- else %}
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/module.ts"
+  },
+{%- endif %}
+  "dependencies": {
+    "@nuxt/kit": "catalog:nuxt"
+  },
+  "devDependencies": {
+    "@nuxt/devtools": "catalog:nuxt",
+    "@nuxt/module-builder": "catalog:nuxt",
+    "@nuxt/schema": "catalog:nuxt",
+    "@nuxt/test-utils": "catalog:nuxt",
+    "@vue/test-utils": "catalog:nuxt",
+    "happy-dom": "catalog:nuxt",
+    "nuxt": "catalog:nuxt",
+    "typescript": "catalog:nuxt",
+    "vite-plus": "catalog:nuxt",
+    "vize": "catalog:nuxt",
+    "vue": "catalog:nuxt",
+    "vue-tsc": "catalog:nuxt"
+  },
+  "peerDependencies": {
+    "nuxt": "^4.0.0"
+  }
+}

@@ -1,0 +1,9 @@
+import { defineNuxtConfig } from "nuxt/config";
+
+import {{ name | camel_case }}Module from "../../../src/module";
+
+export default defineNuxtConfig({
+  compatibilityDate: "latest",
+  {{ name | camel_case }}: { greeting: "Bonjour" },
+  modules: [{{ name | camel_case }}Module],
+});

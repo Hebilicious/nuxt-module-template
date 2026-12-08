@@ -1,0 +1,9 @@
+import { defineNuxtPlugin } from "#app";
+
+import { useGreeting } from "./composables/use-greeting";
+
+/** Provides `${{ name | camel_case }}Greet`, so templates and plugins can greet without importing the composable. */
+export default defineNuxtPlugin(() => {
+  const { greet } = useGreeting();
+  return { provide: { {{ name | camel_case }}Greet: greet } };
+});

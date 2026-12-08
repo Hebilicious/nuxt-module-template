@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bump-minor-pre-major": true,
+  "pull-request-header": "Merge this pull request to tag a release of the template. Consumers pin the tag in `generator.templates`.",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "nuxt-module-template",
+      "include-component-in-tag": false
+    }
+  }
+}

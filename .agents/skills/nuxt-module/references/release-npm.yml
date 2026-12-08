@@ -1,0 +1,39 @@
+# Publish one Nuxt module to npm with trusted publishing (OIDC). Copy to .github/workflows/release-<name>.yml and
+# replace <name> with the module's moon project id. Register this workflow file as the package's trusted publisher on
+# npmjs.com before the first run; no npm token is stored anywhere.
+#
+# A tag starts it. When release-please (or anything else) pushes that tag, it must use a heb-release App token:
+# GitHub starts no workflow for a tag that GITHUB_TOKEN pushes.
+name: Release <name> to npm
+
+on:
+  push:
+    tags: ["<name>/v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: release-npm-<name>
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: moonrepo/setup-toolchain@966619d7b96f9e64b8b672ae3e1f70dc3aeb6dfc # v0.6.5
+        with:
+          auto-install: true
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: moon run <name>:typecheck <name>:lint <name>:test <name>:build
+
+      # pnpm pack writes real versions for catalog: and workspace:; npm publish then signs provenance through OIDC.
+      - working-directory: modules/<name>
+        run: |
+          pnpm pack --out "$RUNNER_TEMP/package.tgz"
+          npm publish "$RUNNER_TEMP/package.tgz" --access public --provenance

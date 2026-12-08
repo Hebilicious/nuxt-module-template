@@ -1,0 +1,92 @@
+language: "typescript"
+layer: "automation"
+
+project:
+  title: "nuxt-module-template"
+  description: "Repository-wide checks, the git hooks, the template check, and the one task that runs every proof."
+
+toolchains:
+  default: ["javascript", "node", "pnpm"]
+
+tasks:
+  verify:
+    description: "Every check and every proof: formatting, lint, types, authorship, the template, and each module's tasks."
+    command: "noop"
+    deps:
+      - "format-check"
+      - "lint"
+      - "typecheck"
+      - "authorship-check"
+      - "hooks-check"
+      - "template-check"
+      - "#nuxt-module:format-check"
+      - "#nuxt-module:lint"
+      - "#nuxt-module:typecheck"
+      - "#nuxt-module:build"
+      - "#nuxt-module:test"
+
+  lint:
+    description: "Lint the repository's own configs with oxlint; each module lints itself after generating its Nuxt types."
+    command: "oxlint"
+    args: ["--type-aware", "--deny-warnings", "oxlint.config.ts", "oxfmt.config.ts", "tools"]
+    inputs: ["*.config.ts", "tools/**/*.ts", "tsconfig.json"]
+
+  format:
+    description: "Format the repository's TypeScript, JSON, YAML and Markdown with oxfmt and Ultracite's settings."
+    command: "oxfmt"
+    args: ["."]
+    options:
+      cache: false
+
+  format-check:
+    description: "Check the repository's formatting without changing a file."
+    command: "oxfmt"
+    args: ["--check", "."]
+    options:
+      cache: false
+
+  typecheck:
+    description: "Type-check the repository's own configs."
+    command: "tsc"
+    args: ["-p", "tsconfig.json"]
+    inputs: ["*.config.ts", "tsconfig.json"]
+
+  template-check:
+    description: "Render the nuxt-module template as modules/example and fail when any file differs from the committed one."
+    command: "node"
+    args: ["tools/template-check.ts"]
+    inputs: ["nuxt-module/**/*", "modules/example/**/*", "tools/template-check.ts"]
+
+  authorship-check:
+    description: "Refuse AI attribution in the commits this branch adds; pass a range after -- to check another."
+    command: "gommage"
+    args: ["check"]
+    inputs: [".gommage.yml"]
+    options:
+      cache: false
+
+  authorship-fix:
+    description: "Strip AI attribution from the commits of the range passed after --, rewriting them in place."
+    command: "gommage"
+    args: ["fix", "--repo", "."]
+    inputs: [".gommage.yml"]
+    options:
+      cache: false
+      runInCI: "skip"
+
+  hooks-check:
+    description: "Validate hk.pkl."
+    command: "hk"
+    args: ["validate"]
+    inputs: ["hk.pkl"]
+    toolchains: ["system"]
+
+  hooks-install:
+    description: "Install the hk git hooks for this clone."
+    command: "hk"
+    args: ["install"]
+    inputs: ["hk.pkl"]
+    toolchains: ["system"]
+    options:
+      cache: false
+      runInCI: "skip"

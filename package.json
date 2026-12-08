@@ -1,46 +1,18 @@
 {
-	"name": "nuxt-module-template",
-	"type": "module",
-	"version": "0.0.1",
-	"private": true,
-	"scripts": {
-		"build": "rimraf packages/*/dist && cd packages/nuxt-module-template && bun run build",
-		"format": "dprint check --verbose",
-		"format:fix": "dprint fmt --verbose",
-		"docs:dev": "cd docs && vitepress dev",
-		"docs:build": "cd docs && vitepress build",
-		"changelog": "conventional-changelog -p angular -i CHANGELOG.md -s",
-		"release": "bun format:fix && bumpp -r -x \"bun run changelog\" --all",
-		"prepare:types": "cd packages/nuxt-module-template && nuxi prepare",
-		"typecheck": "cd packages/nuxt-module-template && tsc --noEmit",
-		"test": "vitest",
-		"publish:ci": "pnpm -r publish --access public --no-git-checks",
-		"test:all": "bun run lint && bun run typecheck && bun run vitest run"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "^2.0.4",
-		"@nuxt/test-utils": "^4.0.0",
-		"@types/node": "^26.6.6",
-		"bumpp": "^12.0.0",
-		"conventional-changelog-cli": "^5.0.0",
-		"dprint": "^0.47.5",
-		"lint-staged": "^17.0.2",
-		"rimraf": "^6.0.1",
-		"simple-git-hooks": "^2.11.1",
-		"taze": "^21.1.0",
-		"typescript": "^6.0.2",
-		"vitest": "^5.0.0"
-	},
-	"engines": {
-		"bun": "1.1.40",
-		"node": "26.13.0",
-		"pnpm": "9.14.2"
-	},
-	"packageManager": "pnpm@9.14.2",
-	"simple-git-hooks": {
-		"pre-commit": "pnpx lint-staged"
-	},
-	"lint-staged": {
-		"*.{js,ts,tsx,vue,md}": ["dprint fmt --verbose"]
-	}
+  "name": "nuxt-module-template",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "devDependencies": {
+    "@gommage/cli": "catalog:",
+    "@oxlint/plugins": "catalog:",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "ultracite": "catalog:"
+  },
+  "packageManager": "pnpm@12.26.0"
 }

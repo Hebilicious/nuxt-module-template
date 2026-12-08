@@ -1,51 +1,64 @@
 # ⚗️ Nuxt Module Template
 
-[![CI](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yaml/badge.svg)](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yaml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![CI](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-🚀 Welcome to **Hebilicious Nuxt Module Starter Template**!
+A [moon](https://moonrepo.dev) code generation template for **Nuxt 4 modules**. Each module it renders is a single moon project that holds everything Nuxt: the module, its generated `.nuxt`, its tsconfigs, a playground, fixture tests and its own tasks. The workspace root only lists the project, so the template works just as well inside a monorepo you already have as it does in this one.
 
-This is a Pnpm and Bun powered Nuxt Module Repo Template Starter.
-It comes with a base module that you can use to start your own module.
+## What a module gets
 
-## Batteries Included
+- 🧩 `src/module.ts` on `@nuxt/kit` 4.7, with typed options, `defaults` and typed public runtime config
+- ⚡ A Vue Vapor component, an auto-imported composable, a plugin and a Nitro server route, each one proven by a test
+- 🧪 Tests that boot a real Nuxt app from `test/fixtures` with `@nuxt/test-utils`, run by Vite+ (`vp test`)
+- 🛝 A playground for `nuxi dev`
+- 🏗️ Optional publishing: `--publish` adds a `@nuxt/module-builder` build. Without it, the package exports its source and an app in the same monorepo loads it with no build step.
+- 🌙 moon tasks: `prepare`, `dev`, `typecheck` (vue-tsc), `lint` (oxlint + vize), `format`, `test`, `build`
+- 🤖 Its own `AGENTS.md`, which goes wherever the module goes
 
-- 📦 pnpm monorepo
-- 📦 Bun script runner
-- 🏗️ Build Nuxt Module with `nuxt-build-module`
-- 🏗 ESM/CJS valid package, with MTS and CTS declaration files.
-- 📝 Docs with vitepress
-- ✅ Tests with vitest
-- 🔨 Publish with pnpm
-- 🔄 CI with Github Actions and bun
-- 🚀 Trigger NPM release + changelog from CLI
-- 📏 Conventional commits
-- 🔄 Renovate config
+## Use it in your monorepo
 
-## 📦 Installation
+Point moon at a release of this repository and generate:
 
-Use [pnpm](https://pnpm.io/installation#using-corepack) and [bun](https://bun.sh/docs/installation) for module development :
-
-```bash
-pnpm i
+```yaml
+# .moon/workspace.yml
+generator:
+  templates: ["git://github.com/Hebilicious/nuxt-module-template#vX.Y.Z"]
+projects:
+  globs: ["modules/*"]
 ```
 
-## 🚀 Getting Started
+```sh
+moon generate nuxt-module -- --name greeter --package @acme/nuxt-greeter
+pnpm install
+moon run greeter:test
+```
 
-Do a search and replace for `@hebilicious/nuxt-module-template` and `nuxt-module-template` and replace with your scope and module name.
+The [`nuxt-module` skill](.agents/skills/nuxt-module/SKILL.md) lists the one-time setup (the `nuxt` pnpm catalog and its overrides) and the recipe for each kind of feature. Agents can follow it as written.
 
-## 📦 Contributing
+## Work on the template
 
-Contributions, issues and feature requests are welcome!
+```sh
+proto install                # moon, Node, pnpm and hk, pinned in .prototools
+pnpm install
+moon run app:verify          # every check: format, lint, types, authorship, template drift, and the example's tasks
+moon run app:hooks-install   # gommage on commit messages, formatting on commit, lint and types on push
+moon run example:dev         # the playground
+```
 
-1. Fork this repo
+| Path | Role |
+| --- | --- |
+| `nuxt-module/` | The template (`template.yml` and Tera files) |
+| `modules/example` | The template rendered with `--publish`; CI proves it, and `app:template-check` keeps it identical to a fresh render |
+| `tools/oxlint/anti-slop` | Vendored oxlint rules on top of Ultracite |
+| `AGENTS.md` | Rules for agents and humans working here |
 
-2. [Install `bun`.](https://bun.sh/docs/installation)
+## Stack
 
-3. Intall pnpm `corepack enable && pnpm corepack use pnpm@latest`
+moon 2.6 and proto · pnpm 12 with exact pins in catalogs · Nuxt 4.7 · Vue 3.6 Vapor · Vite+ 1.9 (Vite 8, Vitest 5) · TypeScript 7 for the repository, 6 inside modules (`@nuxt/module-builder`, mkdist and vue-tsc need the compiler API) · Ultracite on oxlint and oxfmt · vize · hk and gommage · release-please
 
-4. Use `pnpm i` at the mono-repo root.
+## Releases
 
-5. Make modifications and follow conventional commits.
+Merging the release-please pull request tags `vX.Y.Z`, and that tag is what consumers pin. This repository publishes nothing to npm.
 
-6. Open a PR 🚀🚀🚀
+## License
+
+MIT

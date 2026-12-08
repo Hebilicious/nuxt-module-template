@@ -1,0 +1,75 @@
+language: "typescript"
+layer: "library"
+tags: ["nuxt-module"]
+
+project:
+  title: "example"
+  description: "@hebilicious/nuxt-example: An example Nuxt module, rendered from the nuxt-module template."
+
+toolchains:
+  default: ["javascript", "node", "pnpm"]
+
+fileGroups:
+  sources:
+    - "src/**/*"
+    - "package.json"
+    - "tsconfig.json"
+  evidence:
+    - "test/**/*"
+    - "vitest.config.ts"
+  playground:
+    - "playground/**/*"
+
+tasks:
+  prepare:
+    description: "Generate the Nuxt types the module, its server runtime and the playground type-check and lint against (.nuxt)."
+    script: "nuxt-module-build prepare && nuxi prepare playground"
+    inputs: ["@group(sources)", "playground/nuxt.config.ts"]
+    outputs: [".nuxt/**/*", "playground/.nuxt/**/*"]
+
+  dev:
+    description: "Serve the playground with the module loaded from source, on the first free port from 3000."
+    command: "nuxi"
+    args: ["dev", "playground"]
+    deps: ["prepare"]
+    preset: "server"
+
+  build:
+    description: "Build the publishable module into dist with @nuxt/module-builder."
+    command: "nuxt-module-build"
+    args: ["build"]
+    deps: ["prepare"]
+    inputs: ["@group(sources)"]
+    outputs: ["dist/**/*"]
+
+  typecheck:
+    description: "Type-check the module, its Nitro server runtime and the playground with vue-tsc."
+    script: "vue-tsc --noEmit -p tsconfig.json && vue-tsc --noEmit -p src/runtime/server/tsconfig.json && vue-tsc --noEmit -p playground/tsconfig.json"
+    deps: ["prepare"]
+    inputs: ["@group(sources)", "@group(evidence)", "@group(playground)"]
+
+  lint:
+    description: "Lint the TypeScript with the repository's oxlint rules (type-aware, warnings denied) and the Vue components with vize."
+    script: "oxlint --type-aware --deny-warnings . && vize lint --max-warnings 0 src playground test"
+    deps: ["prepare"]
+    inputs: ["@group(sources)", "@group(evidence)", "@group(playground)", "/oxlint.config.ts"]
+
+  format:
+    description: "Format the Vue components with vize; the repository's oxfmt formats the TypeScript."
+    command: "vize"
+    args: ["fmt", "--write", "src/**/*.vue", "playground/**/*.vue", "test/**/*.vue"]
+    options:
+      cache: false
+
+  format-check:
+    description: "Check the Vue components' formatting with vize."
+    command: "vize"
+    args: ["fmt", "--check", "src/**/*.vue", "playground/**/*.vue", "test/**/*.vue"]
+    inputs: ["**/*.vue"]
+
+  test:
+    description: "Boot each fixture under test/fixtures as a real Nuxt app and prove the module's behaviour against it."
+    command: "vp"
+    args: ["test", "run"]
+    deps: ["prepare"]
+    inputs: ["@group(sources)", "@group(evidence)"]

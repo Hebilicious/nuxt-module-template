@@ -1,0 +1,62 @@
+---
+name: nuxt-module
+description: Create a Nuxt module as a moon project with the nuxt-module template, in this repository or in another moon + pnpm monorepo, and add options, composables, Vapor components, server routes and hooks to it with a test for each. Use when asked to scaffold, generate, extend, test or publish a Nuxt module.
+---
+
+# Nuxt modules from the nuxt-module template
+
+The template is `nuxt-module/` in `github.com/Hebilicious/nuxt-module-template`. It renders one moon project that holds everything Nuxt: the module, its `.nuxt`, its tsconfigs, a playground, fixture tests and its moon tasks. The workspace root only lists the project.
+
+## Generate a module
+
+```sh
+moon generate nuxt-module -- --name greeter --package @acme/nuxt-greeter --description "Greets people."
+# add --publish for a module you publish to npm (it gets a build task and exports dist)
+pnpm install
+moon run greeter:test
+```
+
+- `name` is kebab-case: the moon project id, the folder (`modules/<name>`), the route prefix (`/api/<name>/`), the component prefix (PascalCase) and the config key (camelCase).
+- Without `--publish`, the package is `private`, exports `./src/module.ts`, and has no build. An app in the same monorepo depends on it with `workspace:*` and lists it in `modules`; Nuxt loads it from source. That app's build task must depend on `<name>:prepare`, because the consumer's build reads the module's `tsconfig.json`, which extends the generated `.nuxt/tsconfig.json`.
+- Pass `--to <dir>` (relative: moon reads even an absolute path as relative) to put it somewhere other than `modules/<name>`.
+
+## Use the template in another monorepo
+
+The repository must use moon 2.6+ and pnpm. Add, once:
+
+1. `.moon/workspace.yml`, the template location (pin a release tag) and the projects glob:
+   ```yaml
+   generator:
+     templates: ["git://github.com/Hebilicious/nuxt-module-template#vX.Y.Z"]
+   projects:
+     globs: ["modules/*"]
+   ```
+2. `pnpm-workspace.yaml`: `modules/*` in `packages`, and the `catalogs.nuxt` block, the `overrides` and the `peerDependencyRules` from this repository's `pnpm-workspace.yaml`. Rendered modules name `catalog:nuxt` for each dependency. Read the current versions from the registry rather than copying them.
+3. The module's `lint` task runs `oxlint --type-aware` and `vize lint`, and its `format` tasks run `vize`. Both need to be installed in the repository; `oxlint` reads the nearest `oxlint.config.ts`. If the repository formats or lints from the root, ignore `**/.nuxt/**` and `**/.output/**` there, and leave `**/*.vue` to `vize`.
+
+The module brings its own `.gitignore` (`.nuxt`, `.output`, `.data`, `dist`), so the root needs no Nuxt entries.
+
+## Add a feature
+
+Each feature gets a test in `test/` that boots a fixture and observes it the way a user would. Read the module's `AGENTS.md` first.
+
+| Feature | Where | Registered by | Proven by |
+| --- | --- | --- | --- |
+| Option | `ModuleOptions` and `defaults` in `src/module.ts`; runtime values go through `runtimeConfig.public.<configKey>` (typed by the `PublicRuntimeConfig` augmentation) | `defineNuxtModule` | A fixture setting the option, and a test that observes its effect |
+| Composable | `src/runtime/composables/<name>.ts` | `addImportsDir` (already set up) | A component or page in a fixture that renders its result |
+| Component | `src/runtime/components/<name>.vue`, `<script setup vapor lang="ts">` | `addComponentsDir` with the module's prefix (already set up) | `$fetch('/')` contains its server-rendered HTML |
+| Server route | `src/runtime/server/api/<route>.<method>.ts`, importing from `h3` and `nitropack/runtime` | `addServerHandler` in `src/module.ts` | `$fetch('/api/<name>/<route>')` answers what it should |
+| Plugin | `src/runtime/plugin.ts` or a new file beside it | `addPlugin` | A fixture page that uses what it provides |
+| Hook | `nuxt.hook(...)` in `setup` | - | The output the hook changes, observed in a fixture |
+
+Runtime code imports from `#app` (Vue app) or `h3` / `nitropack/runtime` (server), never from `#imports`, `nuxt` or `@nuxt/kit`. `#imports` in a server file resolves to the app's imports when the app project type-checks it through the generated route types.
+
+Then run `moon run <name>:typecheck <name>:lint <name>:test`.
+
+## Publish to npm
+
+A module generated with `--publish` builds `dist` with `moon run <name>:build`. Publish it with pnpm, which replaces `catalog:` and `workspace:` with real versions in the packed `package.json`, and npm trusted publishing (OIDC) for provenance. [`references/release-npm.yml`](references/release-npm.yml) is a workflow to copy into `.github/workflows/`. It is a starting point that this repository's CI does not run: register the workflow as the package's trusted publisher on npmjs.com first.
+
+## In this repository
+
+`modules/example` is the template rendered with `--publish`. Change `nuxt-module/` and `modules/example` together; `moon run app:template-check` fails when they differ.

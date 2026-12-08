@@ -1,0 +1,24 @@
+# {{ package }}
+
+{{ description }} It adds:
+
+- `useGreeting()`, auto-imported: `greet(name)` answers with the configured greeting.
+- `<{{ name | pascal_case }}Greeting name="…" />`, a Vue Vapor component.
+- `GET /api/{{ name }}/greeting?name=…`, answering `{ message }`.
+- `${{ name | camel_case }}Greet(name)` on the Nuxt app.
+
+## Use it
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ["{{ package }}"],
+  {{ name | camel_case }}: { greeting: "Bonjour" },
+});
+```
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `greeting` | `"Hello"` | The greeting `useGreeting()`, the component and the server route answer with |
+
+Components use Vue Vapor, so the app needs Vue 3.6.

@@ -1,0 +1,30 @@
+// Local gates that stand in for CI. Install them once per clone with `moon run app:hooks-install`.
+// Never bypass them with `--no-verify` or `HK=0`: fix the failure.
+amends "hk:/Config.pkl"
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["authorship"] {
+        check = "pnpm exec gommage hook --message-file {{commit_msg_file}}"
+      }
+    }
+  }
+
+  ["pre-commit"] {
+    stash = "git"
+    steps {
+      ["format"] {
+        check = "moon run :format-check"
+      }
+    }
+  }
+
+  ["pre-push"] {
+    steps {
+      ["verify"] {
+        check = "moon run :lint :typecheck"
+      }
+    }
+  }
+}
