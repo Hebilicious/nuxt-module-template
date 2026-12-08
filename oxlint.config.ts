@@ -5,12 +5,11 @@ import vue from "ultracite/oxlint/vue";
 
 /**
  * Ultracite's core, Vue and Vitest presets, with the vendored anti-slop rules on top. `tools/oxlint/anti-slop/README.md`
- * explains the anti-slop rules that stay off. Three Ultracite rules are adjusted, each kept to its intent:
+ * explains the anti-slop rules that stay off. Two Ultracite rules are adjusted, each kept to its intent:
  *
  * - `func-style` asks for one style; this code declares named functions and keeps arrows for callbacks.
  * - `no-use-before-define` still reports a read before definition in the same scope, which throws; a hoisted function
  *   may sit below its caller, so a module reads top-down.
- * - `import/no-default-export` is off for the files Nuxt and Nitro load by their default export.
  */
 export default defineConfig({
   extends: [core, vue, vitest],

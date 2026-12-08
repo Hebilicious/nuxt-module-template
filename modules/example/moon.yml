@@ -52,7 +52,7 @@ tasks:
     description: "Lint the TypeScript with the repository's oxlint rules (type-aware, warnings denied) and the Vue components with vize."
     script: "oxlint --type-aware --deny-warnings . && vize lint --max-warnings 0 src playground test"
     deps: ["prepare"]
-    inputs: ["@group(sources)", "@group(evidence)", "@group(playground)", "/oxlint.config.ts"]
+    inputs: ["@group(sources)", "@group(evidence)", "@group(playground)", "/oxlint.config.*"]
 
   format:
     description: "Format the Vue components with vize; the repository's oxfmt formats the TypeScript."

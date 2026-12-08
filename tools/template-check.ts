@@ -83,15 +83,23 @@ function differences(expected: string, actual: string): string[] {
 }
 
 function unpublishedProblems(directory: string): string[] {
+  const problems: string[] = [];
   const text = readFileSync(path.join(directory, "package.json"), "utf-8");
   try {
     JSON.parse(text);
   } catch {
-    return ["package.json: the unpublished render is not valid JSON"];
+    problems.push("package.json: the unpublished render is not valid JSON");
   }
-  return text.includes("dist/")
-    ? ["package.json: the unpublished render still points at dist"]
-    : [];
+  if (text.includes("dist/")) {
+    problems.push("package.json: the unpublished render still points at dist");
+  }
+  const moonConfig = readFileSync(path.join(directory, "moon.yml"), "utf-8");
+  if (/^\s+build:/mu.test(moonConfig)) {
+    problems.push(
+      "moon.yml: the unpublished render still defines a build task"
+    );
+  }
+  return problems;
 }
 
 mkdirSync(path.join(root, scratch), { recursive: true });

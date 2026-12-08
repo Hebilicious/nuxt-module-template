@@ -10,7 +10,13 @@ describe("the example module in a Nuxt app", async () => {
 
   it("server-renders the Vapor component with the configured greeting", async () => {
     const html = await $fetch<string>("/");
+    expect(html).toContain('class="example-greeting"');
     expect(html).toContain("Bonjour, fixture!");
+  });
+
+  it("provides the plugin helper with the configured greeting", async () => {
+    const html = await $fetch<string>("/");
+    expect(html).toContain("Bonjour, plugin!");
   });
 
   it("answers the server route with the configured greeting", async () => {

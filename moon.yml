@@ -46,10 +46,10 @@ tasks:
       cache: false
 
   typecheck:
-    description: "Type-check the repository's own configs."
+    description: "Type-check the repository's own configs and tools."
     command: "tsc"
     args: ["-p", "tsconfig.json"]
-    inputs: ["*.config.ts", "tsconfig.json"]
+    inputs: ["*.config.ts", "tools/*.ts", "tsconfig.json"]
 
   template-check:
     description: "Render the nuxt-module template as modules/example and fail when any file differs from the committed one."

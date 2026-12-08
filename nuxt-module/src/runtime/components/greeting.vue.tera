@@ -6,5 +6,5 @@ const { greet } = useGreeting();
 </script>
 
 <template>
-  <p class="example-greeting">{{ greet(name) }}</p>
+  <p class="{{ name }}-greeting">{% raw %}{{ greet(name) }}{% endraw %}</p>
 </template>

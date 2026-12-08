@@ -1,3 +1,10 @@
+<script setup lang="ts">
+const { $exampleGreet } = useNuxtApp();
+</script>
+
 <template>
-  <ExampleGreeting name="fixture" />
+  <main>
+    <ExampleGreeting name="fixture" />
+    <p class="plugin-greeting">{{ $exampleGreet("plugin") }}</p>
+  </main>
 </template>
