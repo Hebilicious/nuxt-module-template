@@ -21,4 +21,4 @@ export default defineNuxtConfig({
 | --- | --- | --- |
 | `greeting` | `"Hello"` | The greeting `useGreeting()`, the component and the server route answer with |
 
-Components use Vue Vapor, so the app needs Vue 3.6.
+Requires Nuxt 4.7+ (Nuxt 5 ready) and Vue 3.6 (for Vapor components).

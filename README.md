@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A [moon](https://moonrepo.dev) code generation template for **Nuxt 4 modules**. Each module it renders is a single moon project that holds everything Nuxt: the module, its generated `.nuxt`, its tsconfigs, a playground, fixture tests and its own tasks. The workspace root only lists the project, so the template works just as well inside a monorepo you already have as it does in this one.
+A [moon](https://moonrepo.dev) code generation template for **Nuxt 4 modules (Nuxt 5 ready)**. Each module it renders is a single moon project that holds everything Nuxt: the module, its generated `.nuxt`, its tsconfigs, a playground, fixture tests and its own tasks. The workspace root only lists the project, so the template works just as well inside a monorepo you already have as it does in this one.
 
 ## What a module gets
 

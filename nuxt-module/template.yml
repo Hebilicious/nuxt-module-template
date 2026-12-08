@@ -1,9 +1,9 @@
 $schema: "https://moonrepo.dev/schemas/template.json"
 title: "Nuxt module"
 description: |
-  A Nuxt 4 module as a moon project: module, Vapor component, composable, server route, playground, fixture tests,
-  and the moon tasks that prepare, type-check, lint, test and (when published) build it. Everything Nuxt lives in
-  the project; the workspace only lists it.
+  A Nuxt 4 (Nuxt 5 ready) module as a moon project: module, Vapor component, composable, server route, playground,
+  fixture tests, and the moon tasks that prepare, type-check, lint, test and (when published) build it. Everything Nuxt
+  lives in the project; the workspace only lists it.
 destination: "modules/[name]"
 variables:
   name:
