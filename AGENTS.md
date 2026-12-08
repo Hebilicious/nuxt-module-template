@@ -12,7 +12,7 @@ This repository is a moon template for Nuxt modules. `nuxt-module/` is the templ
 
 - Every operation is a moon task in the `moon.yml` of the project it belongs to; the root `moon.yml` holds only repository-wide checks and `verify`. Do not add `package.json` scripts. Run `moon run <project>:<task>`, and find tasks with `moon query tasks`; use `pnpm` directly only for dependency management.
 - Every dependency is pinned exactly, once, in a catalog in `pnpm-workspace.yaml`: `catalog` for the repository's tooling, `catalogs.nuxt` for what a module uses. Packages name `catalog:` or `catalog:nuxt`, and overrides point at a catalog too.
-- TypeScript only: no JavaScript files, no `any`, no `@ts-ignore`. Vue components use `<script setup vapor lang="ts">`.
+- TypeScript only: no JavaScript files, no `any`, no `@ts-ignore`. Vue components use `<script setup lang="ts" vapor>`.
 - `oxlint` lints with Ultracite's presets plus the vendored anti-slop rules (`tools/oxlint/anti-slop`), and `oxfmt` formats with Ultracite's settings; `vize` formats and lints Vue. Do not introduce ESLint or Prettier. A rule is disabled only on the line it concerns, with its reason after `--`.
 - Treat request, storage and file data as `unknown` and check it before it becomes a typed value. Mark the place that does so with a `BOUNDARY:` comment, and justify every type assertion with `SAFETY:`.
 - `hk` checks each commit message with gommage, formatting on commit, and lint and type checks on push. Install it with `moon run app:hooks-install`, and fix what it reports instead of bypassing it.

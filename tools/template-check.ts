@@ -93,6 +93,16 @@ function unpublishedProblems(directory: string): string[] {
   if (text.includes("dist/")) {
     problems.push("package.json: the unpublished render still points at dist");
   }
+  const formattedPackageJson = execFileSync(
+    "pnpm",
+    ["exec", "oxfmt", "--stdin-filepath", "package.json"],
+    { cwd: root, encoding: "utf-8", input: text }
+  );
+  if (formattedPackageJson !== text) {
+    problems.push(
+      "package.json: the unpublished render is not formatted according to oxfmt"
+    );
+  }
   const moonConfig = readFileSync(path.join(directory, "moon.yml"), "utf-8");
   if (/^\s+build:/mu.test(moonConfig)) {
     problems.push(

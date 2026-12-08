@@ -7,7 +7,7 @@ A Nuxt module. These rules travel with it into any monorepo; the repository's ow
 - `src/module.ts` is the module: options, defaults, and what it adds to the app, with `@nuxt/kit`. Nothing else runs at build time.
 - `src/runtime/` is shipped to the consumer's app and compiled by the consumer's build. It imports from `#app` (the app) or from `h3` and `nitropack/runtime` (the server), never from `nuxt`, `@nuxt/kit` or the module itself.
 - `src/runtime/server/` runs in Nitro and type-checks against its own `tsconfig.json`; the rest of `src/runtime` runs in the Vue app.
-- Components use `<script setup vapor lang="ts">`. `addComponentsDir` gives them the `Example` prefix: `greeting.vue` is `<ExampleGreeting>`.
+- Components use `<script setup lang="ts" vapor>`. `addComponentsDir` gives them the `Example` prefix: `greeting.vue` is `<ExampleGreeting>`.
 - `playground/` is a Nuxt app that loads the module from source, for `dev`. `test/fixtures/*` are Nuxt apps the tests boot. Neither is a workspace package: both resolve Nuxt from this package's own dependencies.
 
 ## Tasks

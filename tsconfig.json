@@ -15,6 +15,6 @@
     "noImplicitOverride": true,
     "skipLibCheck": true
   },
-  "include": ["*.config.ts", "tools/*.ts"],
+  "include": ["*.config.ts", "tools/*.ts", "evals/**/*.ts"],
   "exclude": ["node_modules", "tools/oxlint/anti-slop/**"]
 }

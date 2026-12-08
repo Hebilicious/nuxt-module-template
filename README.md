@@ -27,7 +27,7 @@ projects:
 ```
 
 ```sh
-moon generate nuxt-module -- --name greeter --package @acme/nuxt-greeter
+moon generate nuxt-module --defaults -- --name greeter --package @acme/nuxt-greeter
 pnpm install
 moon run greeter:test
 ```
@@ -49,6 +49,7 @@ moon run example:dev         # the playground
 | `nuxt-module/` | The template (`template.yml` and Tera files) |
 | `modules/example` | The template rendered with `--publish`; CI proves it, and `app:template-check` keeps it identical to a fresh render |
 | `tools/oxlint/anti-slop` | Vendored oxlint rules on top of Ultracite |
+| `evals/` | Agent evals proving fresh-repo and existing-monorepo module creation (`moon run evals:test` in CI, `moon run evals:run` locally) |
 | `AGENTS.md` | Rules for agents and humans working here |
 
 ## Stack

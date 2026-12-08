@@ -2,6 +2,7 @@ projects:
   globs: ["modules/*"]
   sources:
     app: "."
+    evals: "evals"
 
 defaultProject: "app"
 telemetry: false

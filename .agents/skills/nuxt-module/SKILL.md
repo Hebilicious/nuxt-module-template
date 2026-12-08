@@ -10,7 +10,7 @@ The template is `nuxt-module/` in `github.com/Hebilicious/nuxt-module-template`.
 ## Generate a module
 
 ```sh
-moon generate nuxt-module -- --name greeter --package @acme/nuxt-greeter --description "Greets people."
+moon generate nuxt-module --defaults -- --name greeter --package @acme/nuxt-greeter --description "Greets people."
 # add --publish for a module you publish to npm (it gets a build task and exports dist)
 pnpm install
 moon run greeter:test
@@ -31,8 +31,8 @@ The repository must use moon 2.6+ and pnpm. Add, once:
    projects:
      globs: ["modules/*"]
    ```
-2. `pnpm-workspace.yaml`: `modules/*` in `packages`, and the `catalogs.nuxt` block, the `overrides` and the `peerDependencyRules` from this repository's `pnpm-workspace.yaml`. Rendered modules name `catalog:nuxt` for each dependency. Read the current versions from the registry rather than copying them.
-3. The module's `lint` task runs `oxlint --type-aware` and `vize lint`, and its `format` tasks run `vize`. Both need to be installed in the repository; `oxlint` reads the nearest `oxlint.config.ts`. If the repository formats or lints from the root, ignore `**/.nuxt/**` and `**/.output/**` there, and leave `**/*.vue` to `vize`.
+2. `pnpm-workspace.yaml`: `modules/*` in `packages`, and the `catalogs.nuxt` block, `overrides`, `allowBuilds` (`esbuild: true`), and `peerDependencyRules` from this repository's `pnpm-workspace.yaml`. Rendered modules name `catalog:nuxt` for each dependency. Read current versions from the registry rather than copying them — note that `catalogs.nuxt` pins `typescript` to 6.x (`npm view typescript@6 version`, because `@nuxt/module-builder`, mkdist and `vue-tsc` call the compiler API), `vue` to 3.6 (`npm view vue@rc version`) for Vapor, and `overrides.vite` / `overrides.vitest` to the versions bundled by `vite-plus`. If pnpm's minimum-release-age policy flags a fresh `vize` release, add its entries to `minimumReleaseAgeExclude`.
+3. The module's `lint` task runs `oxlint --type-aware` and `vize lint`, and its `format` tasks run `vize`. Both need to be installed in the repository; `oxlint` reads the nearest `oxlint.config.ts`. If the repository formats or lints from the root, leave `**/*.vue` to `vize` in `oxfmt.config.ts` (and exclude `modules/**` from any TypeScript 7 root `oxlint --type-aware` task).
 
 The module brings its own `.gitignore` (`.nuxt`, `.output`, `.data`, `dist`), so the root needs no Nuxt entries.
 
@@ -44,7 +44,7 @@ Each feature gets a test in `test/` that boots a fixture and observes it the way
 | --- | --- | --- | --- |
 | Option | `ModuleOptions` and `defaults` in `src/module.ts`; runtime values go through `runtimeConfig.public.<configKey>` (typed by the `PublicRuntimeConfig` augmentation) | `defineNuxtModule` | A fixture setting the option, and a test that observes its effect |
 | Composable | `src/runtime/composables/<name>.ts` | `addImportsDir` (already set up) | A component or page in a fixture that renders its result |
-| Component | `src/runtime/components/<name>.vue`, `<script setup vapor lang="ts">` | `addComponentsDir` with the module's prefix (already set up) | `$fetch('/')` contains its server-rendered HTML |
+| Component | `src/runtime/components/<name>.vue`, `<script setup lang="ts" vapor>` | `addComponentsDir` with the module's prefix (already set up) | `$fetch('/')` contains its server-rendered HTML |
 | Server route | `src/runtime/server/api/<route>.<method>.ts`, importing from `h3` and `nitropack/runtime` | `addServerHandler` in `src/module.ts` | `$fetch('/api/<name>/<route>')` answers what it should |
 | Plugin | `src/runtime/plugin.ts` or a new file beside it | `addPlugin` | A fixture page that uses what it provides |
 | Hook | `nuxt.hook(...)` in `setup` | - | The output the hook changes, observed in a fixture |

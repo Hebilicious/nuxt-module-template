@@ -1,6 +1,9 @@
 {
   "name": "{{ package }}",
   "version": "0.0.0",
+{%- if not publish %}
+  "private": true,
+{%- endif %}
   "description": "{{ description }}",
   "license": "MIT",
 {%- if publish %}
@@ -16,7 +19,6 @@
     }
   },
 {%- else %}
-  "private": true,
   "type": "module",
   "exports": {
     ".": "./src/module.ts"

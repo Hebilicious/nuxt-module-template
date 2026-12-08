@@ -29,7 +29,7 @@ export default defineConfig({
   ],
   overrides: [
     {
-      files: ["tools/**", "**/*.config.ts", "**/test/**"],
+      files: ["tools/**", "evals/**", "**/*.config.ts", "**/test/**"],
       rules: { "anti-slop/no-module-level-mutable-state": "off" },
     },
   ],
