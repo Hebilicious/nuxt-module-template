@@ -376,16 +376,16 @@ function checkWorkspaceWiring(
     if (!content.includes("modules/*")) {
       problems.push("pnpm-workspace.yaml packages does not include modules/*");
     }
-    if (!/^\s+nuxt:/mu.test(content)) {
-      problems.push("pnpm-workspace.yaml does not define catalogs.nuxt");
+    if (!/^\s+"?nuxt-module"?:/mu.test(content)) {
+      problems.push("pnpm-workspace.yaml does not define catalogs.nuxt-module");
     }
   } else {
     problems.push("pnpm-workspace.yaml is missing");
   }
 
   const okDetail = evalCase.usesMoon
-    ? "Existing monorepo wired generator.templates, modules/* and catalogs.nuxt"
-    : "Plain pnpm monorepo wired modules/* and catalogs.nuxt without moon";
+    ? "Existing monorepo wired generator.templates, modules/* and catalogs.nuxt-module"
+    : "Plain pnpm monorepo wired modules/* and catalogs.nuxt-module without moon";
   return {
     detail: problems.length === 0 ? okDetail : problems.join("; "),
     name: "workspace-wiring",

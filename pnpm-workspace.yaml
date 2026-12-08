@@ -2,7 +2,7 @@ packages:
   - "."
   - "modules/*"
 
-# Every dependency is pinned exactly, once, here. Packages name `catalog:` (or `catalog:nuxt`) and never a version.
+# Every dependency is pinned exactly, once, here. Packages name `catalog:` (or `catalog:nuxt-module`) and never a version.
 catalog:
   "@gommage/cli": 0.1.0
   "@oxlint/plugins": 1.97.0
@@ -16,7 +16,7 @@ catalog:
 # What a Nuxt module project uses. TypeScript stays on 6 here: @nuxt/module-builder, mkdist and vue-tsc need the
 # compiler API that TypeScript 7 does not export.
 catalogs:
-  nuxt:
+  nuxt-module:
     "@nuxt/devtools": 4.3.0
     "@nuxt/kit": 4.7.1
     "@nuxt/module-builder": 2.0.0-alpha.2
@@ -27,18 +27,12 @@ catalogs:
     nuxt: 4.7.1
     tsdown: 0.23.9
     typescript: 6.0.3
+    vite: "npm:@voidzero-dev/vite-plus-core@8.4.0"
     vite-plus: 1.9.0
+    vitest: 5.1.2
     vize: 0.866.0
     vue: 3.6.0-rc.18
     vue-tsc: 3.4.1
-
-overrides:
-  # Vite+ installs its core as `vite` and pins the Vitest it bundles, so Nuxt, its test utils and `vp test` load one
-  # Vite and one Vitest.
-  vite: "npm:@voidzero-dev/vite-plus-core@8.4.0"
-  vitest: 5.1.2
-  # Vapor needs Vue 3.6; every consumer resolves the one Vue the catalog pins.
-  vue: "catalog:nuxt"
 
 allowBuilds:
   esbuild: true

@@ -28,8 +28,8 @@ function writeValidBannerModule(sandboxDir: string, publish: boolean): void {
   const moduleDir = path.join(sandboxDir, "modules/banner");
   const pkg = publish
     ? {
-        dependencies: { "@nuxt/kit": "catalog:nuxt" },
-        devDependencies: { nuxt: "catalog:nuxt" },
+        dependencies: { "@nuxt/kit": "catalog:nuxt-module" },
+        devDependencies: { nuxt: "catalog:nuxt-module" },
         exports: {
           ".": {
             import: "./src/module.ts",
@@ -52,8 +52,8 @@ function writeValidBannerModule(sandboxDir: string, publish: boolean): void {
         version: "0.0.0",
       }
     : {
-        dependencies: { "@nuxt/kit": "catalog:nuxt" },
-        devDependencies: { nuxt: "catalog:nuxt" },
+        dependencies: { "@nuxt/kit": "catalog:nuxt-module" },
+        devDependencies: { nuxt: "catalog:nuxt-module" },
         exports: { ".": "./src/module.ts" },
         name: "@acme/nuxt-banner",
         private: true,
@@ -235,7 +235,7 @@ const TESTS: readonly (readonly [string, () => void])[] = [
         writeFixture(
           tmp,
           "pnpm-workspace.yaml",
-          'packages:\n  - "."\n  - "packages/*"\n  - "modules/*"\ncatalog:\n  typescript: 7.0.2\ncatalogs:\n  nuxt:\n    nuxt: 4.7.1\n'
+          'packages:\n  - "."\n  - "packages/*"\n  - "modules/*"\ncatalog:\n  typescript: 7.0.2\ncatalogs:\n  nuxt-module:\n    nuxt: 4.7.1\n'
         );
         writeValidBannerModule(tmp, false);
 
@@ -266,7 +266,7 @@ const TESTS: readonly (readonly [string, () => void])[] = [
         writeFixture(
           tmp,
           "pnpm-workspace.yaml",
-          'packages:\n  - "."\n  - "packages/*"\n  - "modules/*"\ncatalog:\n  typescript: 7.0.2\ncatalogs:\n  nuxt:\n    nuxt: 4.7.1\n'
+          'packages:\n  - "."\n  - "packages/*"\n  - "modules/*"\ncatalog:\n  typescript: 7.0.2\ncatalogs:\n  nuxt-module:\n    nuxt: 4.7.1\n'
         );
         writeValidBannerModule(tmp, false);
         rmSync(path.join(tmp, "modules/banner/moon.yml"), { force: true });
@@ -275,8 +275,8 @@ const TESTS: readonly (readonly [string, () => void])[] = [
           "modules/banner/package.json",
           JSON.stringify(
             {
-              dependencies: { "@nuxt/kit": "catalog:nuxt" },
-              devDependencies: { nuxt: "catalog:nuxt" },
+              dependencies: { "@nuxt/kit": "catalog:nuxt-module" },
+              devDependencies: { nuxt: "catalog:nuxt-module" },
               exports: { ".": "./src/module.ts" },
               name: "@acme/nuxt-banner",
               private: true,
