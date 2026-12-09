@@ -18,6 +18,8 @@ export default defineConfig({
     "**/node_modules/**",
     "**/*.vue",
     "**/*.tera",
+    ".release-please-manifest.json",
+    "CHANGELOG.md",
     "pnpm-lock.yaml",
   ],
 });
