@@ -1,7 +1,7 @@
 proto = "0.64.2"
-moon = "2.6.8"
-node = "26.14.0"
-pnpm = "12.26.0"
+moon = "2.6.9"
+node = "26.15.0"
+pnpm = "12.28.0"
 hk = "2.16.0"
 
 [plugins.tools]
