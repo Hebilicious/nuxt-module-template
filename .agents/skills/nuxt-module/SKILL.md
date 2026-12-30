@@ -22,11 +22,11 @@ moon run greeter:test
 
 ## Use the template in another monorepo
 
-The repository must use moon 2.5+ and pnpm. Add, once:
+The repository must use moon 3+ and pnpm. Add, once:
 
 1. `.moon/workspace.yml`, the template location (pin a release tag) and the projects glob:
    ```yaml
-   generator:
+   codegen:
      templates: ["git://github.com/Hebilicious/nuxt-module-template#vX.Y.Z"]
    projects:
      globs: ["modules/*"]

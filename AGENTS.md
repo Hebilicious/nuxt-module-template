@@ -40,4 +40,4 @@ This repository is a moon template for Nuxt modules. `nuxt-module/` is the templ
 
 ## Releases
 
-release-please opens a release pull request on `main`; merging it tags `vX.Y.Z`, which consumers pin in `generator.templates`. Nothing is published to npm from this repository.
+release-please opens a release pull request on `main`; merging it tags `vX.Y.Z`, which consumers pin in `codegen.templates`. Nothing is published to npm from this repository.

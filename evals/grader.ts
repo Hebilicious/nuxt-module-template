@@ -357,7 +357,7 @@ function checkWorkspaceWiring(
       const content = readFileSync(moonWorkspacePath, "utf-8");
       if (!content.includes("nuxt-module-template")) {
         problems.push(
-          ".moon/workspace.yml generator.templates does not reference nuxt-module-template"
+          ".moon/workspace.yml codegen.templates does not reference nuxt-module-template"
         );
       }
       if (!content.includes("modules/*")) {
@@ -384,7 +384,7 @@ function checkWorkspaceWiring(
   }
 
   const okDetail = evalCase.usesMoon
-    ? "Existing monorepo wired generator.templates, modules/* and catalogs.nuxt-module"
+    ? "Existing monorepo wired codegen.templates, modules/* and catalogs.nuxt-module"
     : "Plain pnpm monorepo wired modules/* and catalogs.nuxt-module without moon";
   return {
     detail: problems.length === 0 ? okDetail : problems.join("; "),

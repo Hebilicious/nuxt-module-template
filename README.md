@@ -6,7 +6,7 @@
 
 _One folder holds the module, `.nuxt`, tsconfigs, playground, tests, and agent rules._
 
-[![CI](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml) [![Nuxt 4.7 · 5 ready](https://img.shields.io/badge/Nuxt-4.7%20%C2%B7%205%20ready-00dc82?logo=nuxt&logoColor=white)](https://nuxt.com) [![Vue 3.6 Vapor](https://img.shields.io/badge/Vue-3.6%20Vapor-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org) [![module-builder v2](https://img.shields.io/badge/module--builder-v2%20alpha-00dc82?logo=nuxt&logoColor=white)](https://github.com/nuxt/module-builder) [![Vite+ 1.9](https://img.shields.io/badge/Vite%2B-1.9%20%C2%B7%20Vite%208-646cff?logo=vite&logoColor=white)](https://viteplus.dev) [![pnpm 12](https://img.shields.io/badge/pnpm-12-f69220?logo=pnpm&logoColor=white)](https://pnpm.io) [![moon 2.5+](https://img.shields.io/badge/moon-2.5%2B-6f53f3)](https://moonrepo.dev) [![oxlint + vize](https://img.shields.io/badge/lint-oxlint%20%2B%20vize-111827)](https://oxc.rs) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml/badge.svg)](https://github.com/Hebilicious/nuxt-module-template/actions/workflows/ci.yml) [![Nuxt 4.7 · 5 ready](https://img.shields.io/badge/Nuxt-4.7%20%C2%B7%205%20ready-00dc82?logo=nuxt&logoColor=white)](https://nuxt.com) [![Vue 3.6 Vapor](https://img.shields.io/badge/Vue-3.6%20Vapor-42b883?logo=vuedotjs&logoColor=white)](https://vuejs.org) [![module-builder v2](https://img.shields.io/badge/module--builder-v2%20alpha-00dc82?logo=nuxt&logoColor=white)](https://github.com/nuxt/module-builder) [![Vite+ 1.9](https://img.shields.io/badge/Vite%2B-1.9%20%C2%B7%20Vite%208-646cff?logo=vite&logoColor=white)](https://viteplus.dev) [![pnpm 12](https://img.shields.io/badge/pnpm-12-f69220?logo=pnpm&logoColor=white)](https://pnpm.io) [![moon 2.5+](https://img.shields.io/badge/moon-2.5%2B-6f53f3)](https://titon.dev) [![oxlint + vize](https://img.shields.io/badge/lint-oxlint%20%2B%20vize-111827)](https://oxc.rs) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 [✨ What you get](#-what-a-module-gets) · [🚀 Use it](#-use-it) · [🤖 Agent-ready](#-agent-ready) · [🧰 Stack](#-stack) · [🛠️ Develop](#%EF%B8%8F-work-on-the-template)
 
@@ -16,7 +16,7 @@ _One folder holds the module, `.nuxt`, tsconfigs, playground, tests, and agent r
 
 Every Nuxt module rendered from this template lives inside a single self-contained package (`modules/<name>`). All Nuxt state (`.nuxt`, `.output`, tsconfigs, playground, test fixtures, TypeScript 6) stays inside that package, leaving your workspace root completely free of Nuxt files and dependencies.
 
-It works out of the box as a standalone repository, as a remote [moon](https://moonrepo.dev) codegen template in a moon monorepo, or dropped into **any** other monorepo (pnpm, Turborepo, Nx, plain workspace scripts) without requiring moon.
+It works out of the box as a standalone repository, as a remote [moon](https://titon.dev) codegen template in a moon monorepo, or dropped into **any** other monorepo (pnpm, Turborepo, Nx, plain workspace scripts) without requiring moon.
 
 ## ✨ What a module gets
 
@@ -50,7 +50,7 @@ Point moon's generator at a tagged release of this repository:
 
 ```yaml
 # .moon/workspace.yml
-generator:
+codegen:
   templates: ["git://github.com/Hebilicious/nuxt-module-template#vX.Y.Z"]
 projects:
   globs: ["modules/*"]
@@ -123,7 +123,7 @@ moon run evals:run           # run live agent evals (fresh-repo and existing-mon
 
 ## 📦 Releases
 
-Merging the `release-please` pull request tags `vX.Y.Z`, which moon consumers pin in `generator.templates`. This repository publishes nothing to npm itself; publishable modules generated with `--publish` include a reference OIDC publishing workflow in [`.agents/skills/nuxt-module/references/release-npm.yml`](.agents/skills/nuxt-module/references/release-npm.yml).
+Merging the `release-please` pull request tags `vX.Y.Z`, which moon consumers pin in `codegen.templates`. This repository publishes nothing to npm itself; publishable modules generated with `--publish` include a reference OIDC publishing workflow in [`.agents/skills/nuxt-module/references/release-npm.yml`](.agents/skills/nuxt-module/references/release-npm.yml).
 
 ## License
 

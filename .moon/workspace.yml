@@ -6,12 +6,11 @@ projects:
 
 defaultProject: "app"
 telemetry: false
-versionConstraint: ">=2.5.0 <3.0.0"
 
 vcs:
   defaultBranch: "main"
 
-generator:
+codegen:
   # Each top-level folder with a template.yml is a template, which is also the layout a `git://` locator expects.
   templates: ["./"]
 
