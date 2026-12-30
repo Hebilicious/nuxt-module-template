@@ -1,4 +1,4 @@
-$schema: "https://moonrepo.dev/schemas/template.json"
+$schema: "https://titon.dev/schemas/template.json"
 title: "Nuxt module"
 description: |
   A Nuxt 4 (Nuxt 5 ready) module as a moon project: module, Vapor component, composable, server route, playground,

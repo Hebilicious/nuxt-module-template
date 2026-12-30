@@ -230,7 +230,7 @@ const TESTS: readonly (readonly [string, () => void])[] = [
         writeFixture(
           tmp,
           ".moon/workspace.yml",
-          'projects:\n  globs: ["packages/*", "modules/*"]\ngenerator:\n  templates: ["git://github.com/Hebilicious/nuxt-module-template#main"]\n'
+          'projects:\n  globs: ["packages/*", "modules/*"]\ncodegen:\n  templates: ["git://github.com/Hebilicious/nuxt-module-template#main"]\n'
         );
         writeFixture(
           tmp,
